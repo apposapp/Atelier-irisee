@@ -226,8 +226,8 @@ class AIMP_Newsletter_Render {
 		} elseif ( 2 === $count && isset( $row['w'] ) && '21' === $row['w'] ) {
 			$shares = array( 2 / 3, 1 / 3 );
 		}
-		$valign = 'middle';
-		if ( isset( $row['v'] ) && in_array( $row['v'], array( 'top', 'bottom' ), true ) ) {
+		$valign = 'top';
+		if ( isset( $row['v'] ) && in_array( $row['v'], array( 'middle', 'bottom' ), true ) ) {
 			$valign = $row['v'];
 		}
 

@@ -517,7 +517,7 @@ class AIMP_Blog {
 			};
 			$clean[] = array(
 				'w'     => $pick( $get( 'w' ), array( '', '12', '21' ) ),
-				'v'     => $pick( $get( 'v' ), array( '', 'top', 'bottom' ) ),
+				'v'     => $pick( $get( 'v' ), array( '', 'top', 'middle', 'bottom' ) ),
 				'space' => $pick( $get( 'space' ), array( '', 'small', 'large' ) ),
 				'stack' => $pick( $get( 'stack' ), array( '', 'none', 'small', 'large' ) ),
 				'bg'    => $get( 'bg' ) ? 1 : 0,
@@ -594,7 +594,15 @@ class AIMP_Blog {
 			if ( 2 === $count && in_array( $row['w'], array( '12', '21' ), true ) ) {
 				$classes[] = 'is-w-' . $row['w'];
 			}
-			$classes[] = 'is-v-' . ( 1 < $count && in_array( $row['v'], array( 'top', 'bottom' ), true ) ? $row['v'] : 'middle' );
+			// Columns start at the same height (standard), or in the middle or at the bottom when chosen.
+			$classes[] = 'is-v-' . ( 1 < $count && in_array( $row['v'], array( 'middle', 'bottom' ), true ) ? $row['v'] : 'top' );
+			// Every column the same number of blocks: block by block on the same lines (the 2nd blocks all start
+			// at the same height, even when a title above them takes two lines).
+			$counts  = array_unique( array_map( 'count', $cols ) );
+			$matched = 1 < $count && 1 === count( $counts ) && 1 < reset( $counts );
+			if ( $matched ) {
+				$classes[] = 'is-matched';
+			}
 			if ( in_array( $row['space'], array( 'small', 'large' ), true ) ) {
 				$classes[] = 'is-space-' . $row['space'];
 			}
@@ -604,7 +612,7 @@ class AIMP_Blog {
 			if ( ! empty( $row['bg'] ) ) {
 				$classes[] = 'has-bg';
 			}
-			$html .= '<section class="' . esc_attr( implode( ' ', $classes ) ) . '">';
+			$html .= '<section class="' . esc_attr( implode( ' ', $classes ) ) . '"' . ( $matched ? ' style="--blp-k:' . (int) reset( $counts ) . '"' : '' ) . '>';
 			foreach ( $cols as $col ) {
 				$html .= '<div class="aimp-blog-col">';
 				foreach ( $col as $i => $block ) {

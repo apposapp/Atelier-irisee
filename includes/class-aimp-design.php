@@ -789,6 +789,8 @@ class AIMP_Design {
 				'blk_w80' => 'bool',
 			),
 			'sp_opts'     => array(
+				// Which kit the block shows ('' = the first; the kits of Atelier Irisee → Kit spotlights).
+				'sp_kit'     => array( 'select', self::spotlight_ids() ),
 				'sp_nochart' => 'bool',
 				// The text, sizes and button: left (standard), centre, right.
 				'sp_align'   => array( 'select', array( '', 'center', 'right' ) ),
@@ -980,6 +982,37 @@ class AIMP_Design {
 			$fields[ 'ft_order_' . $col ] = array( 0, 4, 0 );
 		}
 		return $fields;
+	}
+
+	/**
+	 * The kits of Atelier Irisee → Kit spotlights, as the choices of the spotlight's dropdown ('' = the first kit).
+	 *
+	 * @return string[]
+	 */
+	private static function spotlight_ids() {
+		$ids = class_exists( 'AIMP_Spotlight' ) ? array_keys( AIMP_Spotlight::all() ) : array();
+		// Strings: the choices are compared strictly when saving.
+		return array_merge( array( '' ), array_map( 'strval', $ids ) );
+	}
+
+	/**
+	 * The kits for the spotlight's dropdown: id => name (marked when its pattern is no longer available).
+	 *
+	 * @return array
+	 */
+	private static function spotlight_choices() {
+		$choices = array( '' => __( 'The first kit (standard)', 'atelier-irisee-master-plugin' ) );
+		if ( ! class_exists( 'AIMP_Spotlight' ) ) {
+			return $choices;
+		}
+		foreach ( AIMP_Spotlight::all() as $id => $spot ) {
+			$name = '' !== (string) $spot['name'] ? (string) $spot['name'] : '#' . $id;
+			if ( null === AIMP_Spotlight::sizes( $spot ) ) {
+				$name .= ' (' . __( 'not available', 'atelier-irisee-master-plugin' ) . ')';
+			}
+			$choices[ (string) $id ] = $name;
+		}
+		return $choices;
 	}
 
 	/**
@@ -4884,6 +4917,8 @@ class AIMP_Design {
 		echo '</fieldset>';
 
 		$group( 'sp_opts', __( 'Kit spotlight', 'atelier-irisee-master-plugin' ) );
+		self::choice( 'sp_kit', __( 'Kit in the spotlight', 'atelier-irisee-master-plugin' ), self::spotlight_choices() );
+		echo '<p class="description">' . esc_html__( 'New kits are made under Atelier Irisee → Kit spotlights; they appear in this list by themselves.', 'atelier-irisee-master-plugin' ) . '</p>';
 		self::check_box( 'sp_nochart', __( 'No size chart under the sizes', 'atelier-irisee-master-plugin' ) );
 		self::choice(
 			'sp_align',

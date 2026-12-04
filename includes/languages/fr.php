@@ -3738,4 +3738,10 @@ return array(
 	'Subscriber' => 'Abonné',
 	'Send' => 'Envoyer',
 	'Only this subscriber gets the newsletter again, in their language and with their own unsubscribe link.' => 'Seul cet abonné reçoit à nouveau la newsletter, dans sa langue et avec son propre lien de désinscription.',
+
+	// 3.96.0: rows at the same height, kit in the spotlight
+	'At the top (standard)' => 'En haut (standard)',
+	'The first kit (standard)' => 'Le premier kit (standard)',
+	'not available' => 'non disponible',
+	'New kits are made under Atelier Irisee → Kit spotlights; they appear in this list by themselves.' => 'Les nouveaux kits se créent sous Atelier Irisee → Kit spotlights ; ils apparaissent d\'eux-mêmes dans cette liste.',
 );

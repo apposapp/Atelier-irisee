@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.95.0
+Stable tag: 3.96.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,10 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 3.96.0 =
+* Blog and newsletter rows: columns start at the same height (standard "At the top"; "In the middle" and "At the bottom" stay as choices). When every column has the same blocks under each other, they line up block by block: pictures under titles start at exactly the same height, even when one title takes two lines.
+* Kit spotlight: choose the kit in the Design studio (Kit spotlight → Kit in the spotlight), a list of all kits of Atelier Irisee → Kit spotlights.
 
 = 3.95.0 =
 * Newsletter: "Send to one subscriber" under every sent newsletter (Atelier Irisee → Newsletter → the list): choose a confirmed subscriber and only they get the newsletter again, in their language and with their own unsubscribe link.

@@ -281,7 +281,8 @@
 			bar += select(t.widths, 'w', at, row.w, [['', t.half], ['12', t.narrowWide], ['21', t.wideNarrow]]);
 		}
 		if (count > 1) {
-			bar += select(t.vertical, 'v', at, row.v, [['', t.vMiddle], ['top', t.vTop], ['bottom', t.vBottom]]);
+			// Standard: the columns start at the same height (an older "At the top" is the same).
+			bar += select(t.vertical, 'v', at, row.v === 'top' ? '' : row.v, [['', t.vTopStd], ['middle', t.vMiddle], ['bottom', t.vBottom]]);
 		}
 		bar += select(t.space, 'space', at, row.space, [['', t.spaceNormal], ['small', t.spaceSmall], ['large', t.spaceLarge]]);
 		if (stacked) {

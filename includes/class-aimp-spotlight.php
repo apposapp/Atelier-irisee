@@ -490,6 +490,11 @@ class AIMP_Spotlight {
 		$atts = shortcode_atts( array( 'id' => 0 ), $atts, self::TAG );
 		$all  = self::all();
 		$id   = absint( $atts['id'] );
+		// The kit chosen in the Design studio (Kit spotlight) wins, as long as it can still be shown.
+		$chosen = class_exists( 'AIMP_Design' ) ? absint( AIMP_Design::opt( 'home-spotlight', 'sp_kit', '' ) ) : 0;
+		if ( $chosen && isset( $all[ $chosen ] ) && null !== self::sizes( $all[ $chosen ] ) ) {
+			$id = $chosen;
+		}
 		if ( ! $id && $all ) {
 			$id = (int) key( $all );
 		}

@@ -316,6 +316,7 @@ class AIMP_Blog_Builder {
 					'vertical'    => __( 'Height', 'atelier-irisee-master-plugin' ),
 					'vMiddle'     => __( 'In the middle', 'atelier-irisee-master-plugin' ),
 					'vTop'        => __( 'At the top', 'atelier-irisee-master-plugin' ),
+					'vTopStd'     => __( 'At the top (standard)', 'atelier-irisee-master-plugin' ),
 					'vBottom'     => __( 'At the bottom', 'atelier-irisee-master-plugin' ),
 					'space'       => __( 'Space above', 'atelier-irisee-master-plugin' ),
 					'spaceNormal' => __( 'Normal', 'atelier-irisee-master-plugin' ),
