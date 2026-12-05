@@ -490,6 +490,68 @@ class AIMP_Giftcards_Render {
 		);
 	}
 
+	/**
+	 * A promo card to print yourself: a design with your own texts, as a PDF (the text side, then the picture side),
+	 * without the "Example" mark. Nothing is stored: no gift card, no order, no files left on the server.
+	 *
+	 * @param string $design Design id.
+	 * @param string $lang   Language of the fixed texts (the label, "For", "From", "Valid until").
+	 * @param array  $fields greeting, for, label, amount, message, from, code, valid (Y-m-d), how.
+	 * @return string The PDF, or '' when it cannot be drawn.
+	 */
+	public static function promo_pdf( $design, $lang, $fields ) {
+		if ( ! self::available() ) {
+			return '';
+		}
+		$theme = self::theme( $design );
+		$lang  = AIMP_I18n::is_valid( $lang ) ? $lang : AIMP_I18n::default_language();
+		$get   = function ( $key ) use ( $fields ) {
+			return isset( $fields[ $key ] ) ? trim( (string) $fields[ $key ] ) : '';
+		};
+		$data  = AIMP_I18n::with_language(
+			$lang,
+			function () use ( $theme, $lang, $get ) {
+				$valid = $get( 'valid' );
+				return array(
+					// Empty: the design's own greeting.
+					'greeting'   => '' !== $get( 'greeting' ) ? $get( 'greeting' ) : self::in_language( $theme['greeting'], $lang ),
+					/* translators: %s: recipient name */
+					'for'        => '' !== $get( 'for' ) ? sprintf( __( 'For %s', 'atelier-irisee-master-plugin' ), $get( 'for' ) ) : '',
+					'label'      => $get( 'label' ),
+					'amount'     => $get( 'amount' ),
+					'message'    => $get( 'message' ),
+					/* translators: %s: sender name */
+					'from'       => '' !== $get( 'from' ) ? sprintf( __( 'From %s', 'atelier-irisee-master-plugin' ), $get( 'from' ) ) : '',
+					'code_label' => __( 'Your code', 'atelier-irisee-master-plugin' ),
+					'code'       => $get( 'code' ),
+					/* translators: %s: date */
+					'valid'      => '' !== $valid && strtotime( $valid ) ? sprintf( __( 'Valid until %s', 'atelier-irisee-master-plugin' ), AIMP_I18n::date( strtotime( $valid ) ) ) : '',
+					'how'        => $get( 'how' ),
+					'site'       => preg_replace( '#^https?://(www\.)?#', '', untrailingslashit( home_url() ) ),
+				);
+			}
+		);
+		$front = self::draw_details( $theme, $data, false );
+		$back  = self::draw_picture( $theme );
+		if ( ! $front || ! $back ) {
+			return '';
+		}
+		// Only for building the PDF: temporary files, removed right after.
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		$paths = array( wp_tempnam( 'aimp-promo-front' ), wp_tempnam( 'aimp-promo-back' ) );
+		self::save_jpeg( $front, $paths[0] );
+		self::save_jpeg( $back, $paths[1] );
+		imagedestroy( $front );
+		imagedestroy( $back );
+		$pdf = self::pdf( $paths );
+		foreach ( $paths as $path ) {
+			wp_delete_file( $path );
+		}
+		return $pdf;
+	}
+
 	public static function unavailable_text() {
 		return __( 'This server cannot draw gift card pictures (PHP GD with FreeType is missing). Ask your host to enable it; until then the gift card is sent as before.', 'atelier-irisee-master-plugin' );
 	}
@@ -881,19 +943,32 @@ class AIMP_Giftcards_Render {
 		if ( '' !== $data['for'] ) {
 			$blocks[] = array( 'lines', $data['for'], 'text-bold', 34, $text, 22 );
 		}
-		$blocks[] = array( 'label', $data['label'], 'display', 20, $accent, 6 );
-		$blocks[] = array( 'lines', $data['amount'], 'display-bold', 66, $accent, 26 );
+		// Real cards always have these; a promo card (promo_pdf()) may leave any of them out.
+		if ( '' !== trim( $data['label'] ) ) {
+			$blocks[] = array( 'label', $data['label'], 'display', 20, $accent, 6 );
+		}
+		if ( '' !== trim( $data['amount'] ) ) {
+			$blocks[] = array( 'lines', $data['amount'], 'display-bold', 66, $accent, 26 );
+		}
 		if ( '' !== trim( $data['message'] ) ) {
 			$blocks[] = array( 'lines', $data['message'], 'text-italic', 32, $text, 20 );
 		}
 		if ( '' !== $data['from'] ) {
 			$blocks[] = array( 'lines', $data['from'], 'text-bold', 30, $text, 30 );
 		}
-		$blocks[] = array( 'code', $data['code'], 'display-bold', 30, $text, 22 );
+		if ( '' !== trim( $data['code'] ) ) {
+			$blocks[] = array( 'code', $data['code'], 'display-bold', 30, $text, 22 );
+		}
 		if ( '' !== $data['valid'] ) {
 			$blocks[] = array( 'lines', $data['valid'], 'text-bold', 24, $text, 8 );
 		}
-		$blocks[] = array( 'lines', $data['how'], 'text', 21, $text, 0 );
+		if ( '' !== trim( $data['how'] ) ) {
+			$blocks[] = array( 'lines', $data['how'], 'text', 21, $text, 0 );
+		}
+		// Nothing at all (an empty promo card): no blocks to lay out.
+		if ( ! $blocks ) {
+			$blocks[] = array( 'lines', ' ', 'text', 21, $text, 0 );
+		}
 
 		$max_w = self::w() - 2 * 190;
 		$max_h = self::h() - 2 * 130;

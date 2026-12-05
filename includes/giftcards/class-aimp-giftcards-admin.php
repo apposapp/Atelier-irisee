@@ -37,6 +37,108 @@ class AIMP_Giftcards_Admin {
 			add_action( 'admin_post_aimp_gc_' . $action, array( __CLASS__, $action ) );
 		}
 		add_action( 'admin_post_aimp_gc_print', array( __CLASS__, 'print_card' ) );
+		// A promo card to print: drawn and downloaded, nothing stored (after the Atelier Irisee menu itself, 60).
+		add_action( 'admin_menu', array( __CLASS__, 'promo_menu' ), 68 );
+		add_action( 'admin_post_aimp_gc_promo', array( __CLASS__, 'promo_pdf' ) );
+	}
+
+	const PROMO_PAGE = 'aimp-gc-promo';
+
+	public static function promo_menu() {
+		add_submenu_page( AIMP_Settings::PAGE, __( 'Promo card to print', 'atelier-irisee-master-plugin' ), __( 'Promo card', 'atelier-irisee-master-plugin' ), 'manage_woocommerce', self::PROMO_PAGE, array( __CLASS__, 'render_promo' ) );
+	}
+
+	/**
+	 * Atelier Irisee → Promo card: a gift card design with your own texts, as a PDF to print yourself.
+	 */
+	public static function render_promo() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a message after a redirect.
+		$failed = isset( $_GET['aimp_gc_notice'] ) && 'promo_failed' === $_GET['aimp_gc_notice'];
+		$row    = function ( $name, $label, $input, $help = '' ) {
+			echo '<tr><th><label for="aimp_promo_' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label></th><td>' . $input . ( '' !== $help ? '<p class="description">' . esc_html( $help ) . '</p>' : '' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inputs built with esc_attr below.
+		};
+		$text   = function ( $name, $placeholder = '', $class = 'regular-text', $type = 'text' ) {
+			return '<input type="' . esc_attr( $type ) . '" id="aimp_promo_' . esc_attr( $name ) . '" name="promo[' . esc_attr( $name ) . ']" class="' . esc_attr( $class ) . '" placeholder="' . esc_attr( $placeholder ) . '">';
+		};
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Promo card to print', 'atelier-irisee-master-plugin' ); ?></h1>
+			<p><?php esc_html_e( 'One of your gift card designs with your own texts, as a PDF to print yourself, for example as a promo card. Nothing is saved: it is not a gift card, not a sale and does not appear anywhere; after the download nothing is kept.', 'atelier-irisee-master-plugin' ); ?></p>
+			<?php if ( $failed ) : ?>
+				<div class="notice notice-error"><p><?php echo esc_html( AIMP_Giftcards_Render::available() ? __( 'The card could not be drawn. Please try again.', 'atelier-irisee-master-plugin' ) : AIMP_Giftcards_Render::unavailable_text() ); ?></p></div>
+			<?php endif; ?>
+			<?php // No field called "action": admin-post.php reads the one in the address. ?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=aimp_gc_promo' ) ); ?>">
+				<?php wp_nonce_field( 'aimp_gc_promo' ); ?>
+				<table class="form-table" role="presentation">
+					<?php
+					$designs = '';
+					foreach ( AIMP_Giftcards::designs() as $id => $design ) {
+						$designs .= '<option value="' . esc_attr( $id ) . '">' . esc_html( $design['name'] ) . '</option>';
+					}
+					$row( 'design', __( 'Design', 'atelier-irisee-master-plugin' ), '<select id="aimp_promo_design" name="promo[design]">' . $designs . '</select>' );
+					$langs = '';
+					foreach ( AIMP_I18n::languages() as $code => $language ) {
+						$langs .= '<option value="' . esc_attr( $code ) . '"' . selected( AIMP_I18n::default_language(), $code, false ) . '>' . esc_html( $language['name'] ) . '</option>';
+					}
+					$row( 'lang', __( 'Language', 'atelier-irisee-master-plugin' ), '<select id="aimp_promo_lang" name="promo[lang]">' . $langs . '</select>', __( 'For the fixed words on the card ("For", "From", "Valid until") and the design\'s greeting.', 'atelier-irisee-master-plugin' ) );
+					$row( 'greeting', __( 'Greeting', 'atelier-irisee-master-plugin' ), $text( 'greeting', __( 'Empty: the greeting of the design', 'atelier-irisee-master-plugin' ) ) );
+					$row( 'for', __( 'For (name)', 'atelier-irisee-master-plugin' ), $text( 'for' ), __( 'Empty: no "For" line.', 'atelier-irisee-master-plugin' ) );
+					$row( 'label', __( 'Small title above the amount', 'atelier-irisee-master-plugin' ), $text( 'label', __( 'e.g. Gift card, Discount, Welcome', 'atelier-irisee-master-plugin' ) ) );
+					$row( 'amount', __( 'Amount', 'atelier-irisee-master-plugin' ), $text( 'amount', __( 'e.g. € 25 or 15%', 'atelier-irisee-master-plugin' ), 'small-text' ), __( 'Shown exactly as you type it.', 'atelier-irisee-master-plugin' ) );
+					$row( 'message', __( 'Message', 'atelier-irisee-master-plugin' ), '<textarea id="aimp_promo_message" name="promo[message]" class="large-text" rows="3" maxlength="300"></textarea>' );
+					$row( 'from', __( 'From (name)', 'atelier-irisee-master-plugin' ), $text( 'from' ), __( 'Empty: no "From" line.', 'atelier-irisee-master-plugin' ) );
+					$row( 'code', __( 'Code', 'atelier-irisee-master-plugin' ), $text( 'code' ), __( 'Optional, in the dashed box, for example a discount code. The card itself is not a gift card: a code only works when it exists in the shop.', 'atelier-irisee-master-plugin' ) );
+					$row( 'valid', __( 'Valid until', 'atelier-irisee-master-plugin' ), $text( 'valid', '', '', 'date' ), __( 'Empty: no date.', 'atelier-irisee-master-plugin' ) );
+					$row( 'how', __( 'Small print at the bottom', 'atelier-irisee-master-plugin' ), '<textarea id="aimp_promo_how" name="promo[how]" class="large-text" rows="2" maxlength="300"></textarea>', __( 'Optional, e.g. how to use the code.', 'atelier-irisee-master-plugin' ) );
+					?>
+				</table>
+				<?php submit_button( __( 'Make PDF', 'atelier-irisee-master-plugin' ) ); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The promo card as a PDF download. Nothing is saved.
+	 */
+	public static function promo_pdf() {
+		self::check( 'aimp_gc_promo' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in check().
+		$in   = isset( $_POST['promo'] ) && is_array( $_POST['promo'] ) ? wp_unslash( $_POST['promo'] ) : array();
+		$line = function ( $key, $long = false ) use ( $in ) {
+			$value = isset( $in[ $key ] ) && is_scalar( $in[ $key ] ) ? (string) $in[ $key ] : '';
+			$value = $long ? sanitize_textarea_field( $value ) : sanitize_text_field( $value );
+			return function_exists( 'mb_substr' ) ? mb_substr( $value, 0, 300 ) : substr( $value, 0, 300 );
+		};
+		$design = sanitize_key( $line( 'design' ) );
+		$pdf    = AIMP_Giftcards_Render::promo_pdf(
+			$design,
+			sanitize_key( $line( 'lang' ) ),
+			array(
+				'greeting' => $line( 'greeting' ),
+				'for'      => $line( 'for' ),
+				'label'    => $line( 'label' ),
+				'amount'   => $line( 'amount' ),
+				'message'  => $line( 'message', true ),
+				'from'     => $line( 'from' ),
+				'code'     => $line( 'code' ),
+				'valid'    => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $line( 'valid' ) ) ? $line( 'valid' ) : '',
+				'how'      => $line( 'how', true ),
+			)
+		);
+		if ( '' === $pdf ) {
+			self::back( admin_url( 'admin.php?page=' . self::PROMO_PAGE ), 'promo_failed' );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/pdf' );
+		header( 'Content-Disposition: attachment; filename="promo-card-' . ( '' !== $design ? $design : 'atelier-irisee' ) . '-' . gmdate( 'Ymd-His' ) . '.pdf"' );
+		header( 'Content-Length: ' . strlen( $pdf ) );
+		echo $pdf; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a PDF file.
+		exit;
 	}
 
 	private static function check( $nonce_action ) {

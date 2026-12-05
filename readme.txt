@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.96.0
+Stable tag: 3.97.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 3.97.0 =
+* Promo card to print (Atelier Irisee → Promo card): one of your gift card designs with your own texts (greeting, for, title, amount as typed, message, from, an optional code, date and small print) as a PDF download, without the "Example" mark. Nothing is saved: no gift card, no sale, no files kept.
 
 = 3.96.0 =
 * Blog and newsletter rows: columns start at the same height (standard "At the top"; "In the middle" and "At the bottom" stay as choices). When every column has the same blocks under each other, they line up block by block: pictures under titles start at exactly the same height, even when one title takes two lines.
