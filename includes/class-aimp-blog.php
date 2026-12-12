@@ -596,10 +596,20 @@ class AIMP_Blog {
 			}
 			// Columns start at the same height (standard), or in the middle or at the bottom when chosen.
 			$classes[] = 'is-v-' . ( 1 < $count && in_array( $row['v'], array( 'middle', 'bottom' ), true ) ? $row['v'] : 'top' );
-			// Every column the same number of blocks: block by block on the same lines (the 2nd blocks all start
-			// at the same height, even when a title above them takes two lines).
+			// Every column built the same way (the same kinds of blocks in the same order, e.g. a title above a
+			// picture in each): block by block on the same lines, so the pictures all start at the same height even
+			// when one title takes two lines. Columns built differently each flow on their own: no gap the editor
+			// didn't choose (a title beside a tall text would otherwise wait for that text).
+			$shapes  = array_unique(
+				array_map(
+					function ( $col ) {
+						return implode( ',', wp_list_pluck( $col, 't' ) );
+					},
+					$cols
+				)
+			);
 			$counts  = array_unique( array_map( 'count', $cols ) );
-			$matched = 1 < $count && 1 === count( $counts ) && 1 < reset( $counts );
+			$matched = 1 < $count && 1 === count( $shapes ) && 1 < reset( $counts );
 			if ( $matched ) {
 				$classes[] = 'is-matched';
 			}
