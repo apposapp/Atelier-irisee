@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.97.1
+Stable tag: 3.98.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 3.98.0 =
+* "Refresh" in the WordPress admin bar (on the site and in the dashboard): empties the LiteSpeed cache, asks the browser for the page's stylesheets and scripts again and loads the page fresh, also in Safari (never from its back/forward cache).
 
 = 3.97.1 =
 * Blog and newsletter rows: blocks are only lined up across columns when the columns are built the same way (the same kinds of blocks in the same order, e.g. a title above a picture in each). Columns built differently each flow on their own, so a title is directly followed by its text instead of waiting for a taller block beside it.

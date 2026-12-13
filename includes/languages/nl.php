@@ -3765,4 +3765,9 @@ return array(
 	'Small print at the bottom' => 'Kleine tekst onderaan',
 	'Optional, e.g. how to use the code.' => 'Optioneel, bv. hoe de code te gebruiken.',
 	'Make PDF' => 'Pdf maken',
+
+	// 3.98.0: refresh button in the admin bar
+	'Refresh' => 'Vernieuwen',
+	'Busy…' => 'Bezig…',
+	'Empties the caches and loads this page fresh' => 'Leegt de caches en laadt deze pagina opnieuw',
 );
