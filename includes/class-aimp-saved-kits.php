@@ -57,11 +57,6 @@ class AIMP_Saved_Kits {
 		ksort( $notions );
 		$own = isset( $kit['own_notions'] ) ? array_map( 'strval', (array) $kit['own_notions'] ) : array();
 		sort( $own );
-		$bandana = isset( $kit['bandana'] ) && is_array( $kit['bandana'] ) ? array_map( 'absint', $kit['bandana'] ) : array();
-		if ( empty( $bandana['on'] ) ) {
-			$bandana = array();
-		}
-		ksort( $bandana );
 		return md5(
 			wp_json_encode(
 				array(
@@ -73,7 +68,6 @@ class AIMP_Saved_Kits {
 					empty( $kit['own_lining'] ) ? 0 : 1,
 					$own,
 					isset( $kit['finish'] ) ? (string) $kit['finish'] : '',
-					$bandana,
 				)
 			)
 		);
@@ -140,12 +134,6 @@ class AIMP_Saved_Kits {
 			'own_notions' => self::own_notions(),
 			// The finish chosen for a pattern that can be finished in two ways ('a' / 'b').
 			'finish'      => isset( $_POST['finish'] ) && in_array( $_POST['finish'], array( 'a', 'b' ), true ) ? sanitize_key( wp_unslash( $_POST['finish'] ) ) : '',
-			// The matching dog bandana, with its thread and band.
-			'bandana'   => array(
-				'on'     => 1 === self::int_param( 'bandana' ) ? 1 : 0,
-				'thread' => self::int_param( 'bandana_thread' ),
-				'band'   => self::int_param( 'bandana_band' ),
-			),
 			'date'      => time(),
 		);
 		$user_id = get_current_user_id();
@@ -273,7 +261,6 @@ class AIMP_Saved_Kits {
 				'own_lining'      => ! empty( $kit['own_lining'] ),
 				'own_notions'     => isset( $kit['own_notions'] ) ? array_values( (array) $kit['own_notions'] ) : array(),
 				'finish'          => isset( $kit['finish'] ) ? (string) $kit['finish'] : '',
-				'bandana' => isset( $kit['bandana'] ) && is_array( $kit['bandana'] ) ? array_map( 'absint', $kit['bandana'] ) : null,
 				'message' => $missing ? __( 'Some items of this kit are no longer available. Please choose them again.', 'atelier-irisee-master-plugin' ) : '',
 			)
 		);

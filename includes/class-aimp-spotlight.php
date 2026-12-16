@@ -803,7 +803,6 @@ class AIMP_Spotlight {
 			$spot['fabric'],
 			$spot['notions'],
 			$req['lining_units'] > 0 ? $spot['lining'] : 0,
-			array(),
 			isset( $req['finish'] ) ? $req['finish'] : '',
 			self::discount( $spot ),
 			$id

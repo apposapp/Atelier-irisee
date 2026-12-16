@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.98.0
+Stable tag: 3.99.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 3.99.0 =
+* Removed: the dog bandana (the guide page [atelier_irisee_bandana] with its PDFs and pictures, the settings tab, and the offer at the end of the customizer). Its settings are deleted once; saved kits keep working. Sewing thread stays a haberdashery kind in the shop.
 
 = 3.98.0 =
 * "Refresh" in the WordPress admin bar (on the site and in the dashboard): empties the LiteSpeed cache, asks the browser for the page's stylesheets and scripts again and loads the page fresh, also in Safari (never from its back/forward cache).

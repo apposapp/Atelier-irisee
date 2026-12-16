@@ -157,11 +157,6 @@ class AIMP_Ajax {
 			self::int_param( 'fabric' ),
 			$notions,
 			self::int_param( 'lining' ),
-			array(
-				'bandana' => self::int_param( 'bandana' ),
-				'thread'  => self::int_param( 'bandana_thread' ),
-				'band'    => self::int_param( 'bandana_band' ),
-			),
 			isset( $_POST['finish'] ) ? sanitize_key( wp_unslash( $_POST['finish'] ) ) : '' // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
 		);
 

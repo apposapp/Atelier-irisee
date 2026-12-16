@@ -2,8 +2,7 @@
  * Atelier Irisee pattern configurator.
  *
  * Steps: pattern & size -> fabric -> lining -> interfacing -> haberdashery (buttons, zips, ribbons, bias tape) -> summary
- * -> add to cart. Lining and interfacing only when the size needs them; both follow the chosen fabric. The summary
- * offers a matching dog bandana (its pattern, extra of the fabric, a thread and a band; Settings → Dog bandana).
+ * -> add to cart. Lining and interfacing only when the size needs them; both follow the chosen fabric.
  * Pattern and fabric steps show a grid on the left and the details of the selection on the right.
  * All rules (allowed fabrics, quantities, stock) are enforced again on the server.
  */
@@ -443,25 +442,15 @@
 		s.ownInterfacing = false;
 		// The finish the customer chose ('a' / 'b'), for patterns that can be finished in two ways (size.finish).
 		s.finish = '';
-		this.resetBandana();
 		s.notions = {};
 		NOTIONS.forEach(function (n) {
 			s.notions[n.type] = { page: 1, data: null, selected: null, image: 0, own: false };
 		});
 	};
 
-	// The matching dog bandana (summary): the offer follows the size and the fabric.
-	Configurator.prototype.resetBandana = function () {
-		var s = this.state;
-		s.bandana = { on: false, thread: null, band: null };
-		s.bandanaOffer = null;
-		s.bandanaKey = '';
-	};
-
 	// Another fabric: its lining and interfacing choices no longer apply (they follow the fabric).
 	Configurator.prototype.fabricChanged = function () {
 		var s = this.state;
-		this.resetBandana();
 		s.liningPage = 1;
 		s.linings = null;
 		s.lining = null;
@@ -2112,143 +2101,8 @@
 				});
 			}
 		});
-		return lines.concat(this.bandanaLines());
-	};
-
-	// The bandana's lines when it is added: the pattern, the extra fabric, and the chosen thread and band.
-	Configurator.prototype.bandanaLines = function () {
-		var s = this.state;
-		var offer = s.bandanaOffer;
-		if (!s.bandana.on || !offer || !offer.available || !s.fabric) {
-			return [];
-		}
-		var lines = [
-			{ name: offer.pattern.name, detail: t.bandanaFor, qty: 1, price: offer.pattern.price, image: offer.pattern.image },
-			{ name: s.fabric.name, detail: t.bandanaFor + ' · ' + offer.fabric_text, qty: offer.fabric_units, price: offer.fabric_price, image: s.fabric.image }
-		];
-		[s.bandana.thread, s.bandana.band].forEach(function (card) {
-			if (card) {
-				lines.push({ name: card.name, detail: t.bandanaFor + (card.qty_text ? ' · ' + card.qty_text : ''), qty: card.qty, price: card.price, image: card.image });
-			}
-		});
 		return lines;
 	};
-
-	// The offer for this kit, asked once per size, fabric and language; then the summary is drawn again.
-	Configurator.prototype.loadBandana = function () {
-		var self = this;
-		var s = this.state;
-		if (!cfg.bandana || !s.size || s.size.fabric_units <= 0 || !s.fabric) {
-			return;
-		}
-		var key = s.size.id + '-' + s.fabric.id + '-' + lang;
-		if (s.bandanaKey === key) {
-			return;
-		}
-		s.bandanaKey = key;
-		request('bandana', { variation: s.size.id, fabric: s.fabric.id })
-			.then(function (offer) {
-				if (s.bandanaKey !== key) {
-					return;
-				}
-				s.bandanaOffer = offer;
-				// A saved kit: its choices again, when they can still be bought.
-				var keep = s.bandanaRestore;
-				s.bandanaRestore = null;
-				if (keep && keep.on && offer.available) {
-					s.bandana.on = true;
-					s.bandana.thread = findById(offer.threads, keep.thread) || null;
-					s.bandana.band = findById(offer.bands, keep.band) || null;
-				}
-				if (s.step === 'summary' && !s.added && offer.available) {
-					self.redrawSummary();
-				}
-			})
-			.catch(function () {
-				s.bandanaKey = '';
-			});
-	};
-
-	// The summary again, without moving the page.
-	Configurator.prototype.redrawSummary = function () {
-		var y = window.pageYOffset;
-		this.renderSummaryStep();
-		window.scrollTo(window.pageXOffset, y);
-	};
-
-	// "A matching dog bandana?": a switch, and when it is on a thread and a band to choose (or none).
-	Configurator.prototype.bandanaHtml = function (discount) {
-		var s = this.state;
-		var offer = s.bandanaOffer;
-		if (!offer || !offer.available || s.added) {
-			return '';
-		}
-		// The price with the pattern and the fabric (and what is chosen), with the kit discount.
-		var on = s.bandana.on;
-		s.bandana.on = true;
-		var sum = 0;
-		this.bandanaLines().forEach(function (line) {
-			sum += line.price * line.qty;
-		});
-		s.bandana.on = on;
-		var html =
-			'<section class="aimp-bandana-offer' + (on ? ' is-on' : '') + '">' +
-			'<div class="aimp-bandana-offer-head">' +
-			(offer.pattern.image ? '<img src="' + esc(offer.pattern.image) + '" alt="" loading="lazy">' : '') +
-			'<div><h4>' + esc(t.bandanaTitle) + '</h4><p>' + esc(fmt(t.bandanaText, offer.fabric_text)) +
-			(offer.guide_url ? ' <a href="' + esc(offer.guide_url) + '" target="_blank" rel="noopener">' + esc(t.bandanaGuide) + '</a>' : '') + '</p>' +
-			'<label class="aimp-bandana-switch"><input type="checkbox" data-role="bandana"' + (on ? ' checked' : '') + '> <span>' + esc(t.bandanaAdd) + '</span> <strong>+ ' + esc(money(sum * (100 - discount) / 100)) + '</strong></label>' +
-			'</div></div>';
-		if (on) {
-			var pick = function (key, title, cards) {
-				if (!cards || !cards.length) {
-					return '';
-				}
-				var chosen = s.bandana[key];
-				var out = '<div class="aimp-bandana-pick" role="group" aria-label="' + esc(title) + '"><p class="aimp-bandana-pick-title">' + esc(title) + '</p><div class="aimp-bandana-choices">' +
-					'<button type="button" class="aimp-bandana-choice aimp-bandana-choice--none" data-pick="' + key + '" data-id="0" aria-pressed="' + (chosen ? 'false' : 'true') + '">' + esc(t.bandanaNone) + '</button>';
-				cards.forEach(function (card) {
-					var active = chosen && chosen.id === card.id;
-					out += '<button type="button" class="aimp-bandana-choice" data-pick="' + key + '" data-id="' + esc(card.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-						'<img src="' + esc(card.image) + '" alt="' + esc(card.image_alt || '') + '" loading="lazy"><span class="aimp-bandana-choice-name">' + esc(card.name) + '</span>' +
-						'<span class="aimp-bandana-choice-price">' + esc(money(card.price * card.qty)) + '</span></button>';
-				});
-				return out + '</div></div>';
-			};
-			html += pick('thread', t.bandanaThread, offer.threads) + pick('band', fmt(t.bandanaBand, offer.band_text), offer.bands);
-		}
-		return html + '</section>';
-	};
-
-	Configurator.prototype.bindBandana = function () {
-		var self = this;
-		var s = this.state;
-		var box = this.body.querySelector('.aimp-bandana-offer');
-		if (!box) {
-			return;
-		}
-		box.querySelector('[data-role="bandana"]').addEventListener('change', function (e) {
-			s.bandana.on = e.target.checked;
-			self.redrawSummary();
-		});
-		box.querySelectorAll('[data-pick]').forEach(function (button) {
-			button.addEventListener('click', function () {
-				var key = button.getAttribute('data-pick');
-				var list = key === 'thread' ? s.bandanaOffer.threads : s.bandanaOffer.bands;
-				s.bandana[key] = findById(list, parseInt(button.getAttribute('data-id'), 10)) || null;
-				self.redrawSummary();
-				var again = self.body.querySelector('[data-pick="' + key + '"][data-id="' + button.getAttribute('data-id') + '"]');
-				if (again) {
-					try {
-						again.focus({ preventScroll: true });
-					} catch (err) {
-						again.focus();
-					}
-				}
-			});
-		});
-	};
-
 
 	Configurator.prototype.renderSummaryStep = function () {
 		var self = this;
@@ -2285,7 +2139,6 @@
 			html += '<tr class="aimp-summary-discount"><th colspan="2">' + esc(fmt(t.kitDiscount, discount)) + '</th><td>−' + esc(money(total * discount / 100)) + '</td></tr>';
 		}
 		html += '<tr><th colspan="2">' + esc(t.total) + '</th><td class="aimp-summary-price">' + priceHtml(total) + '</td></tr></tfoot></table></div>';
-		html += this.bandanaHtml(discount);
 		if (s.size.lining_units > 0 && !s.lining) {
 			html += '<p class="aimp-help aimp-summary-note">' + esc(s.ownLining ? t.ownLiningNote : t.noLiningNote) + '</p>';
 		}
@@ -2322,8 +2175,6 @@
 		this.body.querySelector('[data-action="save"]').addEventListener('click', function () {
 			self.saveKit(this);
 		});
-		this.bindBandana();
-		this.loadBandana();
 	};
 
 	// "Save this kit": to the customer's account, listed on the favorites page. Guests are asked to log in.
@@ -2346,7 +2197,6 @@
 				return s.notions[type].own && !s.notions[type].selected;
 			}).join(',')
 		};
-		this.bandanaParams(params);
 		NOTIONS.forEach(function (n) {
 			var selected = s.notions[n.type].selected;
 			params[n.role] = n.qty(s.size) > 0 && selected ? selected.id : 0;
@@ -2365,14 +2215,6 @@
 				button.textContent = t.saveKit;
 				this.showError(box, err);
 			}.bind(this));
-	};
-
-	Configurator.prototype.bandanaParams = function (params) {
-		var b = this.state.bandana;
-		var on = b.on && this.bandanaLines().length > 0;
-		params.bandana = on ? 1 : 0;
-		params.bandana_thread = on && b.thread ? b.thread.id : 0;
-		params.bandana_band = on && b.band ? b.band.id : 0;
 	};
 
 	// "Continue" on a saved kit (favorites page) links here with ?aimp_kit=ID: open it with every choice made.
@@ -2406,8 +2248,6 @@
 						s.notions[type].own = true;
 					}
 				});
-				// The bandana's choices come back once its offer is loaded (summary).
-				s.bandanaRestore = data.bandana || null;
 				// The first step that still needs a choice, otherwise the overview.
 				var step = 'summary';
 				if (s.size.fabric_units > 0 && !s.fabric) {
@@ -2452,7 +2292,6 @@
 			fabric: s.size.fabric_units > 0 && s.fabric ? s.fabric.id : 0,
 			lining: s.size.lining_units > 0 && s.lining ? s.lining.id : 0
 		};
-		this.bandanaParams(params);
 		params.finish = this.hasFinish() ? s.finish : '';
 		// One parameter per haberdashery role: button, zip, ribbon, bias.
 		NOTIONS.forEach(function (n) {

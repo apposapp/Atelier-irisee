@@ -40,7 +40,7 @@ class AIMP_Notions {
 	const OWN_KINDS = array( 'button', 'zip', 'ribbon', 'interfacing' );
 
 	/** Version of the stored data (see migrate()). */
-	const DB_VERSION = 2;
+	const DB_VERSION = 3;
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'migrate' ), 5 );
@@ -171,7 +171,7 @@ class AIMP_Notions {
 				'range'        => 'width',
 				'range_unit'   => 'mm',
 			),
-			// Sewing thread: per spool (the dog bandana in the customizer offers it).
+			// Sewing thread: per spool, in the shop (a pattern never asks for it).
 			'thread'      => array(
 				'setting'      => 'thread_cat',
 				'name'         => __( 'Sewing thread', 'atelier-irisee-master-plugin' ),
@@ -1297,7 +1297,15 @@ class AIMP_Notions {
 	 * of the four zip type categories (3.5) get that zip type. The old values stay in place, unused.
 	 */
 	public static function migrate() {
-		if ( (int) get_option( 'aimp_db_version', 0 ) >= self::DB_VERSION ) {
+		$version = (int) get_option( 'aimp_db_version', 0 );
+		if ( $version >= self::DB_VERSION ) {
+			return;
+		}
+		// 3: the settings of the dog bandana (removed in 3.99).
+		delete_option( 'aimp_bandana' );
+		delete_option( 'aimp_bandana_pics' );
+		if ( $version >= 2 ) {
+			update_option( 'aimp_db_version', self::DB_VERSION );
 			return;
 		}
 		global $wpdb;

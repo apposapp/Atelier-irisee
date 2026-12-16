@@ -4,7 +4,7 @@
  * top left corner, text in Helvetica or an embedded font (the site's own font file, TrueType or OpenType), and
  * pictures with transparency. Texts are written in Windows-1252 (WinAnsiEncoding): é, ë, ç, ° and – all work.
  *
- * Used for the dog bandana guide and its pattern pieces, which must print at their real size.
+ * Used for the invoices (AIMP_Invoices).
  *
  * @package AtelierIriseeMasterPlugin
  */
