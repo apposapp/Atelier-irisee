@@ -193,8 +193,31 @@
 	gap: 0.5rem 1rem;
 }
 
+/* Its own look (the shop's double gold pill), so it is the same on pages without the customizer's button styles. */
 .aimp-klaus-offer .aimp-klaus-go {
 	margin: 0;
+	padding: 0.45rem 1.2rem;
+	border: 5px double var(--kl-gold);
+	border-radius: 100px;
+	background: transparent;
+	color: var(--kl-gold-text);
+	font: inherit;
+	font-weight: 600;
+	box-shadow: none;
+	text-shadow: none;
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+
+.aimp-klaus-offer .aimp-klaus-go:hover:not(:disabled),
+.aimp-klaus-offer .aimp-klaus-go:focus-visible {
+	background: color-mix(in srgb, var(--kl-gold) 14%, #fff);
+	color: var(--kl-gold-text);
+}
+
+.aimp-klaus-offer .aimp-klaus-go:disabled {
+	opacity: 0.55;
+	cursor: wait;
 }
 
 .aimp-klaus-message:empty {

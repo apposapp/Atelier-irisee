@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.99.0
+Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,13 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 4.0.0 =
+* New: The Klaus collection, a pattern category for dog products (under Patterns; the name stays English in every language). Admin menu: "All dog bandana patterns" and "Add a dog bandana pattern"; same settings, sizes, fabric needs, price and stock as other patterns.
+* New: matching dog bandana offer (the bandana pattern plus the fabric its size needs, of the chosen fabric) in the customizer summary, on the cart page per kit and per fabric, on fabric product pages and in the kit spotlight. Settings → The Klaus collection: on/off, which pattern, and whether the collection shows as its own kit in the customizer.
+* New: a PDF price per Klaus collection pattern (with a PDF upload stored outside the media library). Only when both are set can customers choose paper or PDF; a PDF line has no shipping and uses no stock.
+* New: My account → My digital patterns: bought PDFs open in a viewer (view and print, no download), with the customer's name, order and date as a watermark on every page and print. Uses PDF.js 4.10.38 (Apache 2.0).
+* New: home block [atelier_irisee_klaus] with a picture of Klaus and a featured product, in three layouts (split, banner with card, round Klaus with a speech bubble); set up in the Design studio → The Klaus collection.
 
 = 3.99.0 =
 * Removed: the dog bandana (the guide page [atelier_irisee_bandana] with its PDFs and pictures, the settings tab, and the offer at the end of the customizer). Its settings are deleted once; saved kits keep working. Sewing thread stays a haberdashery kind in the shop.
