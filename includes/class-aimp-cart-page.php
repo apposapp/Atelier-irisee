@@ -19,7 +19,7 @@ class AIMP_Cart_Page {
 	const TAG = 'atelier_irisee_cart';
 
 	/** Order of the items inside a set. */
-	const ROLE_ORDER = array( 'pattern', 'fabric', 'lining', 'zip_divisible', 'zip_invisible', 'zip_non_divisible', 'zip_double_divisible', 'zip', 'button', 'button_2', 'button_3', 'jeans_button', 'snap', 'elastic', 'bias', 'ribbon', 'cord', 'interfacing' );
+	const ROLE_ORDER = array( 'pattern', 'fabric', 'lining', 'zip_divisible', 'zip_invisible', 'zip_non_divisible', 'zip_double_divisible', 'zip', 'button', 'button_2', 'button_3', 'jeans_button', 'snap', 'elastic', 'bias', 'ribbon', 'cord', 'interfacing', 'bandana_pattern', 'bandana_fabric' );
 
 	public static function init() {
 		add_shortcode( self::TAG, array( __CLASS__, 'shortcode' ) );
@@ -137,6 +137,8 @@ class AIMP_Cart_Page {
 	public static function contents() {
 		$sets    = array();
 		$singles = array();
+		// Fabrics that already have a dog bandana in the cart (AIMP_Klaus): no offer next to them.
+		$bandana_fabrics = array();
 		foreach ( WC()->cart->get_cart() as $key => $item ) {
 			$product = isset( $item['data'] ) ? $item['data'] : null;
 			if ( ! $product instanceof WC_Product || ! $product->exists() || $item['quantity'] <= 0 ) {
@@ -170,11 +172,24 @@ class AIMP_Cart_Page {
 						'discount'   => AIMP_Cart::item_discount( $item ),
 						'sale'       => $line['sale'],
 						'items'      => array(),
+						'group'      => $group,
+						// The kit's fabric and whether it already has a dog bandana (AIMP_Klaus offer).
+						'fabric'     => 0,
+						'bandana'    => false,
 					);
+				}
+				if ( 'fabric' === $line['role'] ) {
+					$sets[ $group ]['fabric'] = (int) $item['product_id'];
+				}
+				if ( 'bandana_fabric' === $line['role'] ) {
+					$bandana_fabrics[] = (int) $item['product_id'];
+				}
+				if ( 0 === strpos( $line['role'], 'bandana' ) || ( 'pattern' === $line['role'] && class_exists( 'AIMP_Klaus' ) && AIMP_Klaus::is_klaus( $product ) ) ) {
+					$sets[ $group ]['bandana'] = true;
 				}
 				$sets[ $group ]['total']  += self::line_total( $item );
 				// Before the sewing project kit discount, for showing it crossed out.
-				$line['regular']             = AIMP_Cart::undiscounted_price( $product ) * (int) $item['quantity'];
+				$line['regular']             = AIMP_Cart::undiscounted_price( $product, $item ) * (int) $item['quantity'];
 				$sets[ $group ]['regular'] += $line['regular'];
 				$sets[ $group ]['items'][] = $line;
 				if ( 'pattern' === $line['role'] ) {
@@ -185,7 +200,7 @@ class AIMP_Cart_Page {
 			} else {
 				// Before the sale discount, for showing it crossed out.
 				if ( $line['sale'] ) {
-					$line['regular'] = AIMP_Cart::undiscounted_price( $product ) * (int) $item['quantity'];
+					$line['regular'] = AIMP_Cart::undiscounted_price( $product, $item ) * (int) $item['quantity'];
 				}
 				$singles[] = $line;
 			}
@@ -205,8 +220,9 @@ class AIMP_Cart_Page {
 		unset( $set );
 
 		return array(
-			'sets'    => array_values( $sets ),
-			'singles' => $singles,
+			'sets'            => array_values( $sets ),
+			'singles'         => $singles,
+			'bandana_fabrics' => array_values( array_unique( $bandana_fabrics ) ),
 		);
 	}
 

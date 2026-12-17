@@ -85,6 +85,8 @@ class AIMP_Plugin {
 		require_once AIMP_PLUGIN_DIR . 'includes/login/class-aimp-login.php';
 		require_once AIMP_PLUGIN_DIR . 'includes/giftcards/class-aimp-giftcards.php';
 		require_once AIMP_PLUGIN_DIR . 'includes/class-aimp-account.php';
+		require_once AIMP_PLUGIN_DIR . 'includes/class-aimp-klaus.php';
+		require_once AIMP_PLUGIN_DIR . 'includes/class-aimp-digital.php';
 		require_once AIMP_PLUGIN_DIR . 'includes/pdf/class-aimp-pdf.php';
 		require_once AIMP_PLUGIN_DIR . 'includes/pdf/class-aimp-pdf-font.php';
 
@@ -152,6 +154,8 @@ class AIMP_Plugin {
 		AIMP_Login::init();
 		AIMP_Giftcards::init();
 		AIMP_Account::init();
+		AIMP_Klaus::init();
+		AIMP_Digital::init();
 	}
 
 	public static function missing_woocommerce_notice() {

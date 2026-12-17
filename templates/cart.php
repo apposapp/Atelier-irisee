@@ -125,6 +125,19 @@ defined( 'ABSPATH' ) || exit;
 							<p class="aimp-cart-kit-discount aimp-cart-sale-note"><?php echo esc_html( AIMP_Sale::title() . ' −' . (int) $aimp_set['sale'] . '%' ); ?></p>
 						<?php endif; ?>
 						<p class="aimp-help aimp-cart-locked"><?php esc_html_e( 'The amounts of a set are fixed by the size.', 'atelier-irisee-master-plugin' ); ?></p>
+						<?php
+						// The matching dog bandana for this kit's fabric (AIMP_Klaus), with the kit's discount.
+						if ( class_exists( 'AIMP_Klaus' ) && $aimp_set['fabric'] && ! $aimp_set['bandana'] ) {
+							echo AIMP_Klaus::slot( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in slot().
+								array(
+									'fabric'   => $aimp_set['fabric'],
+									'mode'     => 'add',
+									'discount' => (int) $aimp_set['discount'],
+									'group'    => $aimp_set['group'],
+								)
+							);
+						}
+						?>
 					</section>
 				<?php endforeach; ?>
 
@@ -145,6 +158,12 @@ defined( 'ABSPATH' ) || exit;
 								<div class="aimp-cart-single-qty"><?php echo AIMP_Cart_Page::stepper_html( $aimp_line ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in stepper_html(). ?></div>
 								<span class="aimp-cart-single-subtotal"><?php if ( ! empty( $aimp_line['regular'] ) ) : ?><del><?php echo wp_kses_post( wc_price( $aimp_line['regular'] ) ); ?></del> <?php endif; ?><?php echo wp_kses_post( $aimp_line['subtotal'] ); ?><?php if ( ! empty( $aimp_line['sale'] ) ) : ?><small class="aimp-cart-sale-note"><?php echo esc_html( AIMP_Sale::title() . ' −' . (int) $aimp_line['sale'] . '%' ); ?></small><?php endif; ?></span>
 								<a class="aimp-cart-remove aimp-cart-remove--x" href="<?php echo esc_url( wc_get_cart_remove_url( $aimp_line['key'] ) ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Remove %s from your cart', 'atelier-irisee-master-plugin' ), $aimp_line['name'] ) ); ?>">×</a>
+								<?php
+								// A fabric bought on its own: the matching dog bandana as a set of its own (AIMP_Klaus).
+								if ( class_exists( 'AIMP_Klaus' ) && AIMP_Klaus::is_fabric( $aimp_line['product'] ) && ! in_array( (int) $aimp_line['item']['product_id'], $data['contents']['bandana_fabrics'], true ) ) {
+									echo AIMP_Klaus::slot( array( 'fabric' => (int) $aimp_line['item']['product_id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in slot().
+								}
+								?>
 							</li>
 						<?php endforeach; ?>
 					</ul>

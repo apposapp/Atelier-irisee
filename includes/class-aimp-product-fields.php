@@ -473,6 +473,8 @@ class AIMP_Product_Fields {
 							'desc_tip'    => true,
 						)
 					);
+					// More price fields (AIMP_Digital: the PDF price and the PDF).
+					do_action( 'aimp_pattern_price_fields', $product_object );
 					?>
 				</div>
 			<?php endif; ?>

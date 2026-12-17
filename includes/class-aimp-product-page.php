@@ -907,6 +907,10 @@ class AIMP_Product_Page {
 		$gallery = AIMP_Catalog::images( $product, $extra );
 
 		$configurator = AIMP_Settings::get( 'configurator_page' );
+		// A pattern of the Klaus collection while the collection is not in the customizer: no customizer button.
+		if ( $pattern && class_exists( 'AIMP_Klaus' ) && AIMP_Klaus::is_klaus( $product ) && ! AIMP_Klaus::in_configurator() ) {
+			$configurator = 0;
+		}
 
 		return array(
 			'per_10cm'         => $per_10cm,

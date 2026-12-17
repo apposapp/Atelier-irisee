@@ -1,0 +1,523 @@
+/* The Klaus collection (AIMP_Klaus): the matching dog bandana offer (a slim line next to a fabric or a kit) and the
+   home block [atelier_irisee_klaus] in three layouts. */
+
+/* ------------------------------------------------------------------ the offer */
+
+.aimp-klaus-offer {
+	--kl-gold: var(--aimp-site-gold, #b38f4f);
+	--kl-gold-text: var(--aimp-site-gold-text, #8a6a33);
+	--kl-brown: var(--aimp-site-brown, #613907);
+	--kl-tint: color-mix(in srgb, var(--aimp-site-gold, #b38f4f) 8%, #fff);
+	box-sizing: border-box;
+	margin: 0.85rem 0 0.25rem;
+	padding: 0.55rem 0.85rem;
+	border: 1px dashed color-mix(in srgb, var(--kl-gold) 65%, #fff);
+	border-radius: 14px;
+	background: var(--kl-tint);
+	color: var(--kl-brown);
+	font-size: 14px;
+	line-height: 1.45;
+	animation: aimp-klaus-in 0.35s ease-out both;
+}
+
+.aimp-klaus-offer[hidden] {
+	display: none !important;
+}
+
+.aimp-klaus-offer *,
+.aimp-klaus-offer *::before,
+.aimp-klaus-offer *::after {
+	box-sizing: border-box;
+}
+
+@keyframes aimp-klaus-in {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aimp-klaus-offer {
+		animation: none;
+	}
+}
+
+/* In the cart: under a fabric line, over the whole width of the line. */
+.aimp-cart-single > .aimp-klaus-offer {
+	grid-column: 1 / -1;
+	margin: 0.15rem 0 0;
+}
+
+.aimp-klaus-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.65rem;
+}
+
+.aimp-klaus-face {
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	border: 2px solid var(--kl-gold);
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.aimp-klaus-face--paw {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	font-size: 17px;
+}
+
+.aimp-klaus-question {
+	flex: 1 1 12rem;
+	min-width: 0;
+	font-weight: 700;
+}
+
+.aimp-klaus-price {
+	color: var(--kl-gold-text);
+	font-weight: 700;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.aimp-klaus-offer .aimp-klaus-link {
+	margin: 0;
+	padding: 0.2rem 0.1rem;
+	border: 0;
+	border-bottom: 1px solid currentColor;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--kl-gold-text);
+	font: inherit;
+	font-weight: 700;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.aimp-klaus-offer .aimp-klaus-link:hover,
+.aimp-klaus-offer .aimp-klaus-link:focus-visible {
+	color: var(--kl-brown);
+}
+
+.aimp-klaus-offer .aimp-klaus-link:focus-visible,
+.aimp-klaus-size:focus-visible {
+	outline: 2px solid var(--kl-brown);
+	outline-offset: 2px;
+}
+
+.aimp-klaus-line.is-chosen .aimp-klaus-question {
+	font-weight: 600;
+}
+
+.aimp-klaus-panel {
+	display: grid;
+	gap: 0.6rem;
+	margin-top: 0.65rem;
+	padding-top: 0.65rem;
+	border-top: 1px solid color-mix(in srgb, var(--kl-gold) 30%, #fff);
+}
+
+.aimp-klaus-contents {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.aimp-klaus-sizes {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.aimp-klaus-label {
+	margin-right: 0.25rem;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.aimp-klaus-offer .aimp-klaus-size {
+	min-width: 2.6rem;
+	margin: 0;
+	padding: 0.3rem 0.75rem;
+	border: 1px solid var(--kl-gold);
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: none;
+	color: var(--kl-brown);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.3;
+	cursor: pointer;
+}
+
+.aimp-klaus-offer .aimp-klaus-size[aria-pressed="true"] {
+	background: var(--kl-gold);
+	color: #fff;
+}
+
+.aimp-klaus-formats {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem 1rem;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.aimp-klaus-formats label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	cursor: pointer;
+}
+
+.aimp-klaus-formats small {
+	flex-basis: 100%;
+	opacity: 0.85;
+}
+
+.aimp-klaus-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+}
+
+.aimp-klaus-offer .aimp-klaus-go {
+	margin: 0;
+}
+
+.aimp-klaus-message:empty {
+	display: none;
+}
+
+.aimp-klaus-error {
+	margin: 0;
+	color: var(--aimp-site-error, #b3261e);
+	font-weight: 600;
+}
+
+/* The product page: the paper or PDF choice of a pattern sold both ways. */
+.aimp-format-choice {
+	display: grid;
+	gap: 0.35rem;
+	margin: 0.85rem 0 0;
+	padding: 0.65rem 0.9rem;
+	border: 1px solid color-mix(in srgb, var(--aimp-site-gold, #b38f4f) 45%, #fff);
+	border-radius: 14px;
+}
+
+.aimp-format-choice legend {
+	padding: 0 0.3rem;
+	font-weight: 700;
+}
+
+.aimp-format-choice label {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	cursor: pointer;
+}
+
+.aimp-format-choice small {
+	opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------ the home block */
+
+.aimp-home-klaus .aimp-klaus-title {
+	margin-bottom: 0.5rem;
+}
+
+.aimp-klaus-text {
+	max-width: 60ch;
+	margin: 0 auto 2rem;
+	text-align: center;
+	font-weight: 500;
+}
+
+.aimp-klaus-photo {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* The product card, the same in every layout. */
+.aimp-home-klaus .aimp-klaus-card {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	max-width: 22rem;
+	border: 1px solid color-mix(in srgb, var(--hb-gold) 40%, #fff);
+	border-radius: var(--hb-radius);
+	background: #fff;
+	box-shadow: 0 10px 30px rgba(97, 57, 7, 0.1);
+	color: var(--hb-brown);
+	text-decoration: none;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aimp-home-klaus .aimp-klaus-card:hover,
+.aimp-home-klaus .aimp-klaus-card:focus-visible {
+	transform: translateY(-3px);
+	box-shadow: 0 14px 34px rgba(97, 57, 7, 0.16);
+}
+
+.aimp-home-klaus .aimp-klaus-card:focus-visible {
+	outline: 2px solid var(--hb-brown);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aimp-home-klaus .aimp-klaus-card {
+		transition: none;
+	}
+}
+
+.aimp-klaus-card-image {
+	display: block;
+	aspect-ratio: 1;
+	overflow: hidden;
+	background: var(--hb-tint);
+}
+
+.aimp-klaus-card-image img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.aimp-klaus-card-body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+	padding: 1rem 1.2rem 1.3rem;
+}
+
+.aimp-klaus-card-name {
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.aimp-klaus-card-price {
+	color: var(--hb-gold-text);
+	font-weight: 700;
+}
+
+.aimp-klaus-pdf {
+	display: block;
+	color: var(--hb-brown);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.aimp-home-klaus .aimp-klaus-card-button {
+	margin-top: 0.5rem;
+}
+
+/* Split: Klaus on one side, the product on the other. */
+.aimp-klaus-split {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	align-items: center;
+	gap: clamp(1.5rem, 5vw, 4rem);
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+.aimp-klaus-split-media {
+	overflow: hidden;
+	aspect-ratio: 4 / 3;
+	max-width: 100%;
+	border: 5px double var(--hb-gold);
+	border-radius: var(--hb-radius);
+}
+
+.aimp-klaus-split-card {
+	display: flex;
+	justify-content: center;
+}
+
+.aimp-home-klaus.has-no-picture .aimp-klaus-split {
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+}
+
+/* Banner: a wide picture of Klaus with the title on it and the product card on the right. */
+.aimp-klaus-banner {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 1.5rem;
+	min-height: clamp(22rem, 42vw, 34rem);
+	padding: clamp(1.25rem, 4vw, 3rem);
+	overflow: hidden;
+	border-radius: var(--hb-radius);
+	background: var(--hb-tint);
+}
+
+.aimp-klaus-banner-media {
+	position: absolute;
+	inset: 0;
+}
+
+.aimp-klaus-banner-media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(40, 24, 4, 0.55), rgba(40, 24, 4, 0.1) 60%, rgba(40, 24, 4, 0));
+}
+
+.aimp-klaus-banner-head,
+.aimp-klaus-banner-card {
+	position: relative;
+	z-index: 1;
+}
+
+.aimp-klaus-banner-head {
+	align-self: start;
+	max-width: 32rem;
+}
+
+.aimp-home-klaus:not(.has-no-picture) .aimp-klaus-banner-head .aimp-block-title,
+.aimp-home-klaus:not(.has-no-picture) .aimp-klaus-banner-head .aimp-klaus-text {
+	color: #fff;
+	text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+.aimp-klaus-banner-head .aimp-block-title {
+	justify-content: flex-start;
+	text-align: left;
+}
+
+.aimp-klaus-banner-head .aimp-block-title::before,
+.aimp-klaus-banner-head .aimp-block-title::after {
+	display: none;
+}
+
+.aimp-klaus-banner-head .aimp-klaus-text {
+	margin: 0;
+	text-align: left;
+}
+
+.aimp-klaus-banner-card .aimp-klaus-card {
+	width: min(18rem, 100%);
+}
+
+/* Round Klaus with a speech bubble that points at the product. */
+.aimp-klaus-bubble-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.aimp-klaus-round {
+	flex: 0 0 auto;
+	width: clamp(11rem, 24vw, 17rem);
+	max-width: 100%;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border: 5px double var(--hb-gold);
+	border-radius: 50%;
+	box-shadow: 0 10px 30px rgba(97, 57, 7, 0.12);
+}
+
+.aimp-klaus-bubble-side {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1.1rem;
+	min-width: 0;
+}
+
+.aimp-klaus-bubble {
+	position: relative;
+	margin: 0;
+	padding: 0.7rem 1.2rem;
+	border: 2px solid var(--hb-gold);
+	border-radius: 22px;
+	background: #fff;
+	color: var(--hb-brown);
+	font-size: 17px;
+	font-weight: 700;
+	font-style: italic;
+}
+
+/* The tail points left, at Klaus. */
+.aimp-klaus-bubble::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: -11px;
+	width: 18px;
+	height: 18px;
+	border-bottom: 2px solid var(--hb-gold);
+	border-left: 2px solid var(--hb-gold);
+	background: #fff;
+	transform: translateY(-50%) rotate(45deg);
+}
+
+/* Phones and narrow screens: everything under each other. */
+@media (max-width: 780px) {
+	.aimp-klaus-split {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+	}
+
+	.aimp-klaus-banner {
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+		min-height: 0;
+		padding-top: clamp(12rem, 55vw, 18rem);
+	}
+
+	.aimp-klaus-banner-media {
+		bottom: auto;
+		height: clamp(13rem, 60vw, 19rem);
+	}
+
+	.aimp-klaus-banner-head {
+		position: absolute;
+		top: clamp(1rem, 4vw, 1.5rem);
+		left: clamp(1rem, 4vw, 1.5rem);
+		right: clamp(1rem, 4vw, 1.5rem);
+	}
+
+	.aimp-klaus-banner-card {
+		justify-self: center;
+	}
+
+	.aimp-klaus-bubble-row {
+		flex-direction: column;
+	}
+
+	.aimp-klaus-bubble-side {
+		align-items: center;
+	}
+
+	/* The tail points up, at Klaus above. */
+	.aimp-klaus-bubble::before {
+		top: -11px;
+		left: 50%;
+		border-bottom: 0;
+		border-top: 2px solid var(--hb-gold);
+		transform: translateX(-50%) rotate(45deg);
+	}
+}

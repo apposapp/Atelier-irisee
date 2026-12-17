@@ -139,6 +139,22 @@ class AIMP_Ajax {
 		wp_send_json_success( $data );
 	}
 
+	/**
+	 * The matching dog bandana chosen with a kit (AIMP_Klaus): [ variation, format ], or null.
+	 *
+	 * @return array|null
+	 */
+	public static function bandana_param() {
+		$variation = self::int_param( 'bandana' );
+		if ( ! $variation ) {
+			return null;
+		}
+		return array(
+			'variation' => $variation,
+			'format'    => isset( $_POST['bandana_format'] ) && 'digital' === sanitize_key( wp_unslash( $_POST['bandana_format'] ) ) ? 'digital' : 'paper',
+		);
+	}
+
 	// phpcs:enable
 
 	public static function add_to_cart() {
@@ -157,7 +173,10 @@ class AIMP_Ajax {
 			self::int_param( 'fabric' ),
 			$notions,
 			self::int_param( 'lining' ),
-			isset( $_POST['finish'] ) ? sanitize_key( wp_unslash( $_POST['finish'] ) ) : '' // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
+			isset( $_POST['finish'] ) ? sanitize_key( wp_unslash( $_POST['finish'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
+			null,
+			0,
+			self::bandana_param()
 		);
 
 		// WooCommerce may have queued its own notices while adding; we report errors in the configurator instead.

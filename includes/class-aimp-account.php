@@ -34,9 +34,13 @@ class AIMP_Account {
 	 * ------------------------------------------------------------------ */
 
 	public static function tabs() {
-		return array(
+		$tabs = array(
 			'personal'  => __( 'Personal data', 'atelier-irisee-master-plugin' ),
 			'orders'    => __( 'My orders', 'atelier-irisee-master-plugin' ),
+		);
+		// More tabs of other parts (AIMP_Digital: My digital patterns), after My orders.
+		$tabs = (array) apply_filters( 'aimp_account_tabs', $tabs );
+		return $tabs + array(
 			'refund'    => __( 'Refunds', 'atelier-irisee-master-plugin' ),
 			'giftcards' => __( 'Gift cards and discount codes', 'atelier-irisee-master-plugin' ),
 		);
@@ -166,7 +170,11 @@ class AIMP_Account {
 					if ( $message ) {
 						echo '<div class="aimp-account-notice aimp-account-notice--' . esc_attr( $message[0] ) . '" role="status">' . esc_html( $message[1] ) . '</div>';
 					}
-					call_user_func( array( __CLASS__, 'tab_' . $tab ), $user );
+					if ( method_exists( __CLASS__, 'tab_' . $tab ) ) {
+						call_user_func( array( __CLASS__, 'tab_' . $tab ), $user );
+					} else {
+						do_action( 'aimp_account_tab_' . $tab, $user );
+					}
 					?>
 				</div>
 			</div>

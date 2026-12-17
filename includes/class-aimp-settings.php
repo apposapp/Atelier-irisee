@@ -30,6 +30,7 @@ class AIMP_Settings {
 			'ribbon_cat'  => __( 'Ribbons & cords category', 'atelier-irisee-master-plugin' ),
 			'bias_cat'    => __( 'Bias tape category', 'atelier-irisee-master-plugin' ),
 			'thread_cat'  => __( 'Sewing thread category', 'atelier-irisee-master-plugin' ),
+			'klaus_cat'   => __( 'The Klaus collection category', 'atelier-irisee-master-plugin' ),
 		);
 	}
 
@@ -59,6 +60,10 @@ class AIMP_Settings {
 			'ribbon_cat'      => 0,
 			'bias_cat'        => 0,
 			'thread_cat'      => 0,
+			'klaus_cat'       => 0,
+			'klaus_offer'           => 1,
+			'klaus_in_configurator' => 1,
+			'klaus_offer_pattern'   => 0,
 			'per_page'        => 9,
 			'fabric_per_page' => 16,
 			'favorites_page'  => 0,
@@ -890,6 +895,9 @@ class AIMP_Settings {
 		$sanitized             = array_merge( $sanitized, AIMP_Kit_Steps::sanitize( $input ) );
 		$sanitized             = array_merge( $sanitized, AIMP_Notions::sanitize_options( $input ) );
 		$sanitized             = array_merge( $sanitized, AIMP_Clothing_Icons::sanitize( $input ) );
+		if ( class_exists( 'AIMP_Klaus' ) ) {
+			$sanitized = array_merge( $sanitized, AIMP_Klaus::sanitize( $input ) );
+		}
 		return $sanitized;
 	}
 
@@ -1141,7 +1149,7 @@ class AIMP_Settings {
 	private static function tab_sections() {
 		global $wp_settings_sections;
 		$registered = isset( $wp_settings_sections[ self::PAGE ] ) ? (array) $wp_settings_sections[ self::PAGE ] : array();
-		$order      = array( 'aimp_general', 'aimp_categories', 'aimp_shop_pages', 'aimp_notion_options', 'aimp_ideal_icons', 'aimp_discounts', 'aimp_shipping', 'aimp_postnl', 'aimp_invoices', 'aimp_site', 'aimp_home', 'aimp_kit_steps', 'aimp_images', 'aimp_ai_looks', 'aimp_footer', 'aimp_socials', 'aimp_mosaic', 'aimp_admin_menu' );
+		$order      = array( 'aimp_general', 'aimp_categories', 'aimp_shop_pages', 'aimp_notion_options', 'aimp_ideal_icons', 'aimp_discounts', 'aimp_shipping', 'aimp_postnl', 'aimp_invoices', 'aimp_site', 'aimp_home', 'aimp_kit_steps', 'aimp_klaus', 'aimp_images', 'aimp_ai_looks', 'aimp_footer', 'aimp_socials', 'aimp_mosaic', 'aimp_admin_menu' );
 		$sections   = array();
 		foreach ( $order as $id ) {
 			if ( isset( $registered[ $id ] ) ) {

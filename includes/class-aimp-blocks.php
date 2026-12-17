@@ -109,6 +109,11 @@ class AIMP_Blocks {
 			'mk_title'        => __( 'The face behind Atelier Irisée', 'atelier-irisee-master-plugin' ),
 			'mk_text'         => __( 'Atelier Irisée started from a love of sewing: beautiful patterns, beautiful fabrics and everything that goes with them, chosen with care so you can start sewing right away.', 'atelier-irisee-master-plugin' ),
 			'mk_button'       => __( 'Read our story', 'atelier-irisee-master-plugin' ),
+			// The Klaus collection: the title stays English in every language.
+			'kl_title'        => 'The Klaus collection',
+			'kl_text'         => __( 'Patterns for your four-legged friend, named after our own Klaus.', 'atelier-irisee-master-plugin' ),
+			'kl_bubble'       => __( 'My favourite!', 'atelier-irisee-master-plugin' ),
+			'kl_button'       => __( 'Discover', 'atelier-irisee-master-plugin' ),
 			'nw_title'        => __( 'New in', 'atelier-irisee-master-plugin' ),
 			'nw_button'       => __( 'View all', 'atelier-irisee-master-plugin' ),
 			'hn_title'        => __( 'Stay in the loop', 'atelier-irisee-master-plugin' ),

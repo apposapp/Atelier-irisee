@@ -33,6 +33,8 @@ class AIMP_Product_Workspace {
 		return array(
 			'fabric'  => 'fabric_cat',
 			'pattern' => 'pattern_cat',
+			// The Klaus collection (AIMP_Klaus): dog bandana patterns, normal patterns in their own category.
+			'dog_pattern' => 'klaus_cat',
 		) + array_map(
 			function ( $info ) {
 				return $info['setting'];
@@ -144,6 +146,7 @@ class AIMP_Product_Workspace {
 		$kinds  = array(
 			'fabric'  => array( 'fabric_cat', __( 'All fabrics', 'atelier-irisee-master-plugin' ), __( 'Add a fabric', 'atelier-irisee-master-plugin' ) ),
 			'pattern' => array( 'pattern_cat', __( 'All patterns', 'atelier-irisee-master-plugin' ), __( 'Add a pattern', 'atelier-irisee-master-plugin' ) ),
+			'dog_pattern' => array( 'klaus_cat', __( 'All dog bandana patterns', 'atelier-irisee-master-plugin' ), __( 'Add a dog bandana pattern', 'atelier-irisee-master-plugin' ) ),
 		);
 		foreach ( AIMP_Notions::kinds() as $kind => $info ) {
 			$kinds[ $kind ] = array( $info['setting'], $info['all'], $info['add'] );
@@ -208,7 +211,7 @@ class AIMP_Product_Workspace {
 		if ( $cat ) {
 			wp_set_object_terms( $post_id, array( (int) $cat ), 'product_cat' );
 		}
-		wp_set_object_terms( $post_id, 'pattern' === $kind ? 'variable' : 'simple', 'product_type' );
+		wp_set_object_terms( $post_id, in_array( $kind, array( 'pattern', 'dog_pattern' ), true ) ? 'variable' : 'simple', 'product_type' );
 	}
 
 	/**

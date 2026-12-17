@@ -663,6 +663,16 @@ class AIMP_Spotlight {
 			$html .= ' <span class="aimp-spotlight-save">' . esc_html( sprintf( __( '%d%% kit discount', 'atelier-irisee-master-plugin' ), $discount ) ) . '</span>';
 		}
 		$html .= '</p>';
+		// The matching dog bandana of the kit's fabric (AIMP_Klaus), sent along with the kit.
+		if ( $open && ! empty( $spot['fabric'] ) && class_exists( 'AIMP_Klaus' ) ) {
+			$html .= AIMP_Klaus::slot(
+				array(
+					'fabric'   => (int) $spot['fabric'],
+					'mode'     => 'attach',
+					'discount' => $discount,
+				)
+			);
+		}
 		if ( ! $open ) {
 			$html .= '<p class="aimp-spotlight-soldout">' . esc_html__( 'This kit is sold out for now.', 'atelier-irisee-master-plugin' ) . '</p>';
 		}
@@ -805,7 +815,8 @@ class AIMP_Spotlight {
 			$req['lining_units'] > 0 ? $spot['lining'] : 0,
 			isset( $req['finish'] ) ? $req['finish'] : '',
 			self::discount( $spot ),
-			$id
+			$id,
+			AIMP_Ajax::bandana_param()
 		);
 		$wc_errors = array_map(
 			function ( $notice ) {

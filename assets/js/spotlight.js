@@ -624,6 +624,12 @@
 			var body = new FormData();
 			body.append('id', block.getAttribute('data-id'));
 			body.append('variation', String(chosen));
+			// The matching dog bandana (klaus.js), when the customer chose one.
+			var bandana = window.aimpKlaus ? window.aimpKlaus.choice(block.querySelector('[data-aimp-klaus]')) : null;
+			if (bandana) {
+				body.append('bandana', String(bandana.variation));
+				body.append('bandana_format', bandana.format);
+			}
 			fetch(block.getAttribute('data-endpoint'), { method: 'POST', body: body, credentials: 'same-origin' })
 				.then(function (response) {
 					return response.json();
@@ -650,6 +656,9 @@
 						button.textContent = label();
 						note.hidden = false;
 						refresh();
+						if (window.aimpKlaus) {
+							window.aimpKlaus.done(block.querySelector('[data-aimp-klaus]'));
+						}
 						// The popup after adding (2), or (3) when nothing was chosen in the block.
 						if (extra && missing.length && (extra.mode === 2 || (extra.mode === 3 && !hadPicks))) {
 							extra.popup(missing, chosen, function (added) {

@@ -242,6 +242,24 @@ $aimp_specs_html   = $aimp_fabric ? $aimp_tiles( $aimp_fabric['specs'] ) : ( $ai
 						?>
 					</p>
 				<?php endif; ?>
+				<?php
+				// A pattern also sold as a PDF (AIMP_Digital): paper or PDF, sent with the buy form.
+				$aimp_pdf_price = $aimp_buy['available'] && $aimp_buy['pattern'] && class_exists( 'AIMP_Digital' ) ? AIMP_Digital::price( $the_product ) : null;
+				if ( null !== $aimp_pdf_price ) :
+					?>
+					<fieldset class="aimp-format-choice">
+						<legend><?php esc_html_e( 'Format', 'atelier-irisee-master-plugin' ); ?></legend>
+						<label><input type="radio" name="aimp_format" value="paper" form="<?php echo esc_attr( $aimp_form_id ); ?>" checked> <?php esc_html_e( 'Paper pattern', 'atelier-irisee-master-plugin' ); ?> <strong><?php echo wp_kses_post( wc_price( $aimp_buy['unit_price'] ) ); ?></strong></label>
+						<label><input type="radio" name="aimp_format" value="digital" form="<?php echo esc_attr( $aimp_form_id ); ?>"> <?php esc_html_e( 'PDF pattern', 'atelier-irisee-master-plugin' ); ?> <strong><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $the_product, array( 'price' => $aimp_pdf_price ) ) ) ); ?></strong></label>
+						<small><?php esc_html_e( 'View and print it in your account; not downloadable.', 'atelier-irisee-master-plugin' ); ?></small>
+					</fieldset>
+				<?php endif; ?>
+				<?php
+				// A fabric: the matching dog bandana (AIMP_Klaus), as a set of its own.
+				if ( $aimp_buy['available'] && $aimp_buy['per_10cm'] && class_exists( 'AIMP_Klaus' ) && AIMP_Klaus::is_fabric( $the_product ) ) {
+					echo AIMP_Klaus::slot( array( 'fabric' => $aimp_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in slot().
+				}
+				?>
 				<?php if ( $aimp_buy['available'] && ! $aimp_giftcard ) : ?>
 					<?php echo AIMP_Trust::delivery_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in delivery_html(). ?>
 				<?php endif; ?>

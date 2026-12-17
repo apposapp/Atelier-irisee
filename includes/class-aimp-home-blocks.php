@@ -10,7 +10,8 @@
  * - [atelier_irisee_faq]: the first questions and answers, with a button to the contact page;
  * - [atelier_irisee_brands]: the brands, linking to their products;
  * - [atelier_irisee_giftcard_promo]: the gift cards promoted (banner, amounts or designs; layout="…");
- * - [atelier_irisee_instagram]: the newest posts of the shop's Instagram (AIMP_Instagram; count="…").
+ * - [atelier_irisee_instagram]: the newest posts of the shop's Instagram (AIMP_Instagram; count="…");
+ * - [atelier_irisee_klaus]: The Klaus collection, a picture of Klaus and a featured product (AIMP_Klaus).
  *
  * @package AtelierIriseeMasterPlugin
  */
@@ -32,6 +33,7 @@ class AIMP_Home_Blocks {
 		'atelier_irisee_brands'     => 'brands',
 		'atelier_irisee_giftcard_promo' => 'giftcard_promo',
 		'atelier_irisee_instagram'      => 'instagram',
+		'atelier_irisee_klaus'          => 'klaus',
 	);
 
 	public static function init() {
@@ -296,6 +298,22 @@ class AIMP_Home_Blocks {
 			$html .= '<a class="aimp-block-button" href="' . esc_url( $url ) . '">' . esc_html( $button ) . '</a>';
 		}
 		return $html . '</div></section>';
+	}
+
+	/* ------------------------------------------------------------------ the Klaus collection */
+
+	/**
+	 * @return string '' without a product in the collection.
+	 */
+	public static function klaus() {
+		if ( ! class_exists( 'AIMP_Klaus' ) ) {
+			return '';
+		}
+		$html = AIMP_Klaus::home_block();
+		if ( '' !== $html ) {
+			self::assets();
+		}
+		return $html;
 	}
 
 	/* ------------------------------------------------------------------ new in */

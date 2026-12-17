@@ -61,7 +61,7 @@ class AIMP_Cart {
 	 * @param int   $lining_id    Lining fabric (0 = none).
 	 * @return true|WP_Error WP_Error carries one message per problem.
 	 */
-	public static function add_group( $variation_id, $fabric_id, $notions, $lining_id = 0, $finish = '', $discount = null, $spotlight = 0 ) {
+	public static function add_group( $variation_id, $fabric_id, $notions, $lining_id = 0, $finish = '', $discount = null, $spotlight = 0, $bandana = null ) {
 		$errors = new WP_Error();
 		// With the fabric: a narrow one can need more.
 		$req    = AIMP_Catalog::get_requirements( $variation_id, $fabric_id ? $fabric_id : null );
@@ -152,10 +152,20 @@ class AIMP_Cart {
 			$lines[] = $line;
 		}
 
+		// The matching dog bandana (AIMP_Klaus): its pattern and the fabric it needs, of the kit's fabric.
+		if ( is_array( $bandana ) && ! empty( $bandana['variation'] ) && ! AIMP_Klaus::is_klaus( $req['pattern'] ) ) {
+			$extra = self::bandana_lines( $fabric_id, (int) $bandana['variation'], isset( $bandana['format'] ) ? (string) $bandana['format'] : 'paper', $errors );
+			$lines = array_merge( $lines, $extra );
+		}
+
 		// Stock for every line, counting what is already in the cart.
 		foreach ( $lines as $line ) {
+			// A PDF pattern uses no paper stock.
+			if ( ! empty( $line['format'] ) ) {
+				continue;
+			}
 			// The kit's fabric keeps the margin in stock (setting "Extra fabric that must stay in stock").
-			$message = self::stock_error( $line['product'], $line['qty'], $pending, 'fabric' === $line['role'] ? AIMP_Catalog::fabric_margin_units() : 0 );
+			$message = self::stock_error( $line['product'], $line['qty'], $pending, in_array( $line['role'], array( 'fabric', 'bandana_fabric' ), true ) ? AIMP_Catalog::fabric_margin_units() : 0 );
 			if ( $message ) {
 				$errors->add( 'aimp_stock_' . $line['role'], $message );
 			}
@@ -165,7 +175,22 @@ class AIMP_Cart {
 			return $errors;
 		}
 
-		$group = wp_generate_uuid4();
+		$result = self::add_lines( $lines, wp_generate_uuid4(), $label, $discount, $spotlight, $errors );
+		return true === $result ? true : $result;
+	}
+
+	/**
+	 * Puts the lines of a set into the cart, all with the same set data; nothing stays when one fails.
+	 *
+	 * @param array    $lines     Lines: product, qty, role, and optionally use, finish, format.
+	 * @param string   $group     Set ID.
+	 * @param string   $label     Set name.
+	 * @param int|null $discount  The set's own discount (null: the shop's kit discount).
+	 * @param int      $spotlight Kit spotlight it came from.
+	 * @param WP_Error $errors    Errors so far.
+	 * @return true|WP_Error
+	 */
+	private static function add_lines( $lines, $group, $label, $discount, $spotlight, $errors ) {
 		$added = array();
 		foreach ( $lines as $line ) {
 			$product = $line['product'];
@@ -182,6 +207,10 @@ class AIMP_Cart {
 			}
 			if ( ! empty( $line['finish'] ) ) {
 				$data[ self::KEY ]['finish'] = $line['finish'];
+			}
+			// A PDF pattern (AIMP_Digital): its own price, no shipping, no paper stock.
+			if ( ! empty( $line['format'] ) ) {
+				$data[ AIMP_Digital::CART_KEY ] = $line['format'];
 			}
 			// A kit with its own discount (a kit spotlight).
 			if ( null !== $discount ) {
@@ -220,6 +249,118 @@ class AIMP_Cart {
 		}
 
 		return true;
+	}
+
+	/**
+	 * The lines of a matching dog bandana (AIMP_Klaus): the offer's pattern in the chosen dog size, and the fabric
+	 * that size needs of the given fabric. Quantities always come from the size, never from the browser.
+	 *
+	 * @param int      $fabric_id    Fabric.
+	 * @param int      $variation_id Dog size of the bandana pattern.
+	 * @param string   $format       paper|digital (a PDF only when the pattern is sold as one).
+	 * @param WP_Error $errors       Problems are added here.
+	 * @param bool     $own_set      A set of its own: the pattern is the set's pattern line.
+	 * @return array Lines (empty on a problem).
+	 */
+	private static function bandana_lines( $fabric_id, $variation_id, $format, $errors, $own_set = false ) {
+		$pattern   = AIMP_Klaus::offer_pattern();
+		$fabric    = $fabric_id ? wc_get_product( absint( $fabric_id ) ) : null;
+		$variation = $variation_id ? wc_get_product( absint( $variation_id ) ) : null;
+		$req       = ( $pattern && $variation && (int) $variation->get_parent_id() === $pattern->get_id() && AIMP_Klaus::is_fabric( $fabric ) )
+			? AIMP_Catalog::get_requirements( $variation->get_id(), $fabric )
+			: null;
+		if ( ! $req ) {
+			$errors->add( 'aimp_bandana', __( 'The dog bandana cannot be added with this fabric.', 'atelier-irisee-master-plugin' ) );
+			return array();
+		}
+		$line = array(
+			'product' => $req['variation'],
+			'qty'     => 1,
+			'role'    => $own_set ? 'pattern' : 'bandana_pattern',
+		);
+		if ( 'digital' === $format && null !== AIMP_Digital::price( $pattern ) ) {
+			$line['format'] = 'digital';
+		}
+		$lines = array( $line );
+		if ( $req['fabric_units'] > 0 ) {
+			$lines[] = array(
+				'product' => $fabric,
+				'qty'     => (int) $req['fabric_units'],
+				'role'    => 'bandana_fabric',
+			);
+		}
+		return $lines;
+	}
+
+	/**
+	 * A matching dog bandana into the cart: into a kit that is already there (its fabric, its discount), or as a
+	 * set of its own next to a fabric (no kit discount).
+	 *
+	 * @param int    $fabric_id    Fabric.
+	 * @param int    $variation_id Dog size of the bandana pattern.
+	 * @param string $format       paper|digital.
+	 * @param string $group        A kit in the cart ('' = a set of its own).
+	 * @return true|WP_Error
+	 */
+	public static function add_bandana( $fabric_id, $variation_id, $format = 'paper', $group = '' ) {
+		$errors = new WP_Error();
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			$errors->add( 'aimp_cart', __( 'Something went wrong. Please try again.', 'atelier-irisee-master-plugin' ) );
+			return $errors;
+		}
+		$discount  = 0;
+		$spotlight = 0;
+		if ( '' !== $group ) {
+			$items  = self::group_items( WC()->cart->get_cart(), $group );
+			$fabric = 0;
+			$first  = null;
+			foreach ( $items as $item ) {
+				$meta = self::meta( $item );
+				if ( 0 === strpos( (string) $meta['role'], 'bandana' ) ) {
+					$errors->add( 'aimp_bandana', __( 'This kit already has a dog bandana.', 'atelier-irisee-master-plugin' ) );
+					return $errors;
+				}
+				if ( 'pattern' === $meta['role'] ) {
+					$first = $meta;
+				}
+				if ( 'fabric' === $meta['role'] ) {
+					$fabric = (int) $item['product_id'];
+				}
+			}
+			if ( ! $first || ! $fabric || $fabric !== absint( $fabric_id ) ) {
+				$errors->add( 'aimp_bandana', __( 'This kit is no longer in your cart.', 'atelier-irisee-master-plugin' ) );
+				return $errors;
+			}
+			$label     = (string) $first['label'];
+			$discount  = isset( $first['discount'] ) ? (int) $first['discount'] : null;
+			$spotlight = isset( $first['spotlight'] ) ? (int) $first['spotlight'] : 0;
+			$lines     = self::bandana_lines( $fabric_id, $variation_id, $format, $errors );
+		} else {
+			$lines = self::bandana_lines( $fabric_id, $variation_id, $format, $errors, true );
+			$label = sprintf(
+				/* translators: %s: fabric name */
+				__( 'Dog bandana – %s', 'atelier-irisee-master-plugin' ),
+				wp_strip_all_tags( wc_get_product( absint( $fabric_id ) )->get_name() )
+			);
+			$group = wp_generate_uuid4();
+		}
+		if ( $errors->has_errors() ) {
+			return $errors;
+		}
+		$pending = array();
+		foreach ( $lines as $line ) {
+			if ( ! empty( $line['format'] ) ) {
+				continue;
+			}
+			$message = self::stock_error( $line['product'], $line['qty'], $pending, 'bandana_fabric' === $line['role'] ? AIMP_Catalog::fabric_margin_units() : 0 );
+			if ( $message ) {
+				$errors->add( 'aimp_stock_' . $line['role'], $message );
+			}
+		}
+		if ( $errors->has_errors() ) {
+			return $errors;
+		}
+		return self::add_lines( $lines, $group, $label, $discount, $spotlight, $errors );
 	}
 
 	/**
@@ -487,17 +628,23 @@ class AIMP_Cart {
 			return;
 		}
 		foreach ( $cart->get_cart() as $item ) {
-			if ( ! self::is_kit_item( $item ) || empty( $item['data'] ) || ! $item['data'] instanceof WC_Product ) {
+			if ( empty( $item['data'] ) || ! $item['data'] instanceof WC_Product ) {
+				continue;
+			}
+			// A PDF pattern (AIMP_Digital): its own price instead of the paper one.
+			$digital = AIMP_Digital::cart_price( $item );
+			if ( ! self::is_kit_item( $item ) && null === $digital ) {
 				continue;
 			}
 			// The kit's own discount (a kit spotlight), else the shop's.
-			$percent = self::item_discount( $item );
-			if ( $percent <= 0 ) {
+			$percent = self::is_kit_item( $item ) ? self::item_discount( $item ) : 0;
+			if ( $percent <= 0 && null === $digital ) {
 				continue;
 			}
-			$fresh = wc_get_product( $item['data']->get_id() );
-			if ( $fresh ) {
-				$item['data']->set_price( round( (float) $fresh->get_price() * ( 100 - $percent ) / 100, 4 ) );
+			$fresh = null === $digital ? wc_get_product( $item['data']->get_id() ) : null;
+			$base  = null !== $digital ? $digital : ( $fresh ? (float) $fresh->get_price() : null );
+			if ( null !== $base ) {
+				$item['data']->set_price( round( $base * ( 100 - max( 0, $percent ) ) / 100, 4 ) );
 			}
 		}
 	}
@@ -505,11 +652,16 @@ class AIMP_Cart {
 	/**
 	 * Price of one unit of a set item before the kit discount (for showing it crossed out).
 	 *
-	 * @param WC_Product $product Product in the cart.
+	 * @param WC_Product $product   Product in the cart.
+	 * @param array|null $cart_item The cart line (a PDF pattern has its own price).
 	 * @return float Display price (with or without VAT, like the shop).
 	 */
-	public static function undiscounted_price( $product ) {
-		$fresh = wc_get_product( $product->get_id() );
+	public static function undiscounted_price( $product, $cart_item = null ) {
+		$fresh   = wc_get_product( $product->get_id() );
+		$digital = is_array( $cart_item ) ? AIMP_Digital::cart_price( $cart_item ) : null;
+		if ( $fresh && null !== $digital ) {
+			return (float) wc_get_price_to_display( $fresh, array( 'price' => $digital ) );
+		}
 		return $fresh ? (float) wc_get_price_to_display( $fresh ) : 0.0;
 	}
 
@@ -546,7 +698,7 @@ class AIMP_Cart {
 				'key'   => __( 'For', 'atelier-irisee-master-plugin' ),
 				'value' => $meta['label'],
 			);
-			if ( 'lining' === $meta['role'] || ! empty( $meta['use'] ) ) {
+			if ( 'lining' === $meta['role'] || ! empty( $meta['use'] ) || 0 === strpos( (string) $meta['role'], 'bandana' ) ) {
 				$item_data[] = array(
 					'key'   => __( 'Used as', 'atelier-irisee-master-plugin' ),
 					'value' => self::use_label( $meta ),
@@ -587,7 +739,7 @@ class AIMP_Cart {
 			sprintf( '%s (#%s)', $meta['label'], strtoupper( substr( str_replace( '-', '', $meta['group'] ), 0, 6 ) ) ),
 			true
 		);
-		if ( 'lining' === $meta['role'] || ! empty( $meta['use'] ) ) {
+		if ( 'lining' === $meta['role'] || ! empty( $meta['use'] ) || 0 === strpos( (string) $meta['role'], 'bandana' ) ) {
 			$item->add_meta_data( 'aimp_use', self::use_label( $meta ), true );
 		}
 		if ( ! empty( $meta['finish'] ) ) {
@@ -608,6 +760,9 @@ class AIMP_Cart {
 	 * @return string
 	 */
 	private static function use_label( $meta ) {
+		if ( isset( $meta['role'] ) && 0 === strpos( (string) $meta['role'], 'bandana' ) ) {
+			return __( 'For the dog bandana', 'atelier-irisee-master-plugin' );
+		}
 		if ( isset( $meta['use'] ) && 'volume' === $meta['use'] ) {
 			return __( 'Volume interfacing', 'atelier-irisee-master-plugin' );
 		}

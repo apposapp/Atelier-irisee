@@ -177,6 +177,8 @@ class AIMP_Design {
 			'home-instagram'  => array( $home, __( 'Instagram', 'atelier-irisee-master-plugin' ), '.aimp-home-instagram' ),
 			'home-latest'     => array( $home, __( 'Newest blog post', 'atelier-irisee-master-plugin' ), '.aimp-home-latest' ),
 			'home-spotlight'  => array( $home, __( 'Kit spotlight', 'atelier-irisee-master-plugin' ), '.aimp-spotlight' ),
+			// The name stays English in every language (AIMP_Klaus).
+			'home-klaus'      => array( $home, 'The Klaus collection', '.aimp-home-klaus' ),
 			'about'           => array( $about, __( 'About page (whole)', 'atelier-irisee-master-plugin' ), '.aimp-about' ),
 			'about-head'      => array( $about, __( 'About title and intro', 'atelier-irisee-master-plugin' ), '.aimp-about-head' ),
 			'about-chapter'   => array( $about, __( 'Story chapters', 'atelier-irisee-master-plugin' ), '.aimp-about-chapter' ),
@@ -231,6 +233,7 @@ class AIMP_Design {
 			'home-instagram'  => array( 'ig_opts' ),
 			'home-latest'     => array( 'lp_opts', 'w80_opts' ),
 			'home-spotlight'  => array( 'sp_opts', 'w80_opts' ),
+			'home-klaus'      => array( 'kl_opts', 'w80_opts' ),
 			'about'           => array( 'ab_opts' ),
 			'about-chapter'   => array( 'ab_chapters' ),
 			'about-closing'   => array( 'ab_closing' ),
@@ -282,7 +285,7 @@ class AIMP_Design {
 		}
 		// Picture position (move and zoom): every part with pictures, also those with pictures of their own.
 		foreach ( $elements as $id => $row ) {
-			if ( in_array( 'image', $row['controls'], true ) || in_array( $id, array( 'hero', 'home-maker', 'about-chapter', 'about-closing', 'home-newsletter', 'home-brands', 'home-giftcards', 'page-header' ), true ) ) {
+			if ( in_array( 'image', $row['controls'], true ) || in_array( $id, array( 'hero', 'home-maker', 'home-klaus', 'about-chapter', 'about-closing', 'home-newsletter', 'home-brands', 'home-giftcards', 'page-header' ), true ) ) {
 				$elements[ $id ]['controls'][] = 'imgpos';
 			}
 		}
@@ -788,6 +791,14 @@ class AIMP_Design {
 			'w80_opts'    => array(
 				'blk_w80' => 'bool',
 			),
+			// The Klaus collection: the picture of Klaus, the featured product, the layout.
+			'kl_opts'     => array(
+				'kl_img'     => 'image',
+				'kl_product' => array( 'select', self::klaus_ids() ),
+				'kl_layout'  => array( 'select', array( '', 'banner', 'bubble' ) ),
+				'kl_fx'      => array( 0, 100, -1 ),
+				'kl_fy'      => array( 0, 100, -1 ),
+			),
 			'sp_opts'     => array(
 				// Which kit the block shows ('' = the first; the kits of Atelier Irisee → Kit spotlights).
 				'sp_kit'     => array( 'select', self::spotlight_ids() ),
@@ -982,6 +993,19 @@ class AIMP_Design {
 			$fields[ 'ft_order_' . $col ] = array( 0, 4, 0 );
 		}
 		return $fields;
+	}
+
+	/**
+	 * The products of the Klaus collection, as the choices of its block's dropdown ('' = the newest).
+	 *
+	 * @return string[]
+	 */
+	private static function klaus_ids() {
+		static $ids = null;
+		if ( null === $ids ) {
+			$ids = array_map( 'strval', array_keys( class_exists( 'AIMP_Klaus' ) ? AIMP_Klaus::product_choices() : array( '' => '' ) ) );
+		}
+		return $ids;
 	}
 
 	/**
@@ -1454,7 +1478,7 @@ class AIMP_Design {
 	 * @return string[]
 	 */
 	public static function reload_groups() {
-		return array( 'side_opts', 'info_opts', 'tabbar_opts', 'lang_opts', 'hero_buttons', 'arrow_opts', 'favicon', 'shop_tools', 'shop_cats', 'overview_opts', 'cz_steps', 'cz_flow', 'cz_summary', 'co_opts', 'acc_opts', 'nl_opts', 'notice_opts', 'email_opts', 'seo_opts', 'speed_opts', 'admin_opts', 'ct_opts', 'faq_opts', 'hc_opts', 'rv_opts', 'mk_opts', 'nw_opts', 'hn_opts', 'fq_opts', 'gp_opts', 'ig_opts', 'lp_opts', 'sp_opts', 'br_opts', 'ab_opts', 'ab_chapters', 'ab_closing', 'ph_page', 'ph_look', 'bl_opts', 'bl_post' );
+		return array( 'side_opts', 'info_opts', 'tabbar_opts', 'lang_opts', 'hero_buttons', 'arrow_opts', 'favicon', 'shop_tools', 'shop_cats', 'overview_opts', 'cz_steps', 'cz_flow', 'cz_summary', 'co_opts', 'acc_opts', 'nl_opts', 'notice_opts', 'email_opts', 'seo_opts', 'speed_opts', 'admin_opts', 'ct_opts', 'faq_opts', 'hc_opts', 'rv_opts', 'mk_opts', 'nw_opts', 'hn_opts', 'fq_opts', 'gp_opts', 'ig_opts', 'lp_opts', 'sp_opts', 'kl_opts', 'br_opts', 'ab_opts', 'ab_chapters', 'ab_closing', 'ph_page', 'ph_look', 'bl_opts', 'bl_post' );
 	}
 
 	/**
@@ -1821,6 +1845,10 @@ class AIMP_Design {
 		$list['mk_title']        = array( __( 'Title', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-maker' ), $b . 'mk_title' );
 		$list['mk_text']         = array( __( 'Story', 'atelier-irisee-master-plugin' ), 'langlong', array( 'home-maker' ), $b . 'mk_text' );
 		$list['mk_button']       = array( __( 'Button', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-maker' ), $b . 'mk_button' );
+		$list['kl_title']        = array( __( 'Title', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-klaus' ), $b . 'kl_title' );
+		$list['kl_text']         = array( __( 'Text', 'atelier-irisee-master-plugin' ), 'langlong', array( 'home-klaus' ), $b . 'kl_text' );
+		$list['kl_bubble']       = array( __( 'Speech bubble (round Klaus layout)', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-klaus' ), $b . 'kl_bubble' );
+		$list['kl_button']       = array( __( 'Button on the product', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-klaus' ), $b . 'kl_button' );
 		$list['nw_title']        = array( __( 'Title', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-new' ), $b . 'nw_title' );
 		$list['nw_button']       = array( __( 'Link to all', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-new' ), $b . 'nw_button' );
 		$list['hn_title']        = array( __( 'Title', 'atelier-irisee-master-plugin' ), 'lang', array( 'home-newsletter' ), $b . 'hn_title' );
@@ -3190,6 +3218,7 @@ class AIMP_Design {
 			'home-giftcards'  => '.aimp-home-giftcards',
 			'home-latest'     => '.aimp-home-latest',
 			'home-spotlight'  => '.aimp-spotlight',
+			'home-klaus'      => '.aimp-home-klaus',
 		) as $part => $root ) {
 			if ( $get( $part, 'blk_w80' ) ) {
 				$computer .= 'html body ' . $root . '{box-sizing:border-box!important;width:80vw!important;max-width:none!important;margin-left:calc(50% - 40vw)!important;margin-right:calc(50% - 40vw)!important}';
@@ -4914,6 +4943,25 @@ class AIMP_Design {
 		$group( 'w80_opts', __( 'Width of the block', 'atelier-irisee-master-plugin' ) );
 		self::check_box( 'blk_w80', __( '80% of the width of the screen, in the middle', 'atelier-irisee-master-plugin' ) );
 		echo '<p class="description">' . esc_html__( 'Wider than the page column, on computers and tablets. Phones keep the normal width.', 'atelier-irisee-master-plugin' ) . '</p>';
+		echo '</fieldset>';
+
+		$group( 'kl_opts', 'The Klaus collection' );
+		self::picture_field( 'kl_img', __( 'Picture of Klaus', 'atelier-irisee-master-plugin' ) );
+		self::number( 'kl_fx', __( 'Focal point: left / right', 'atelier-irisee-master-plugin' ), 0, 100, '%' );
+		self::number( 'kl_fy', __( 'Focal point: top / bottom', 'atelier-irisee-master-plugin' ), 0, 100, '%' );
+		echo '<button type="button" class="button-link" data-clear="kl_fx,kl_fy">' . esc_html( $standard ) . '</button>';
+		self::choice( 'kl_product', __( 'Featured product', 'atelier-irisee-master-plugin' ), class_exists( 'AIMP_Klaus' ) ? AIMP_Klaus::product_choices() : array() );
+		self::choice(
+			'kl_layout',
+			__( 'Layout', 'atelier-irisee-master-plugin' ),
+			array(
+				''       => __( 'Split: Klaus and the product side by side (standard)', 'atelier-irisee-master-plugin' ),
+				'banner' => __( 'Banner: a wide picture with the product card on it', 'atelier-irisee-master-plugin' ),
+				'bubble' => __( 'Round Klaus with a speech bubble', 'atelier-irisee-master-plugin' ),
+			)
+		);
+		echo '<p class="description">' . esc_html__( 'The same picture of Klaus is the small round face next to the matching bandana offer. Place the block with the shortcode [atelier_irisee_klaus]. Banner: use a wide (landscape) picture.', 'atelier-irisee-master-plugin' ) . '</p>';
+		echo $texts_note; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		echo '</fieldset>';
 
 		$group( 'sp_opts', __( 'Kit spotlight', 'atelier-irisee-master-plugin' ) );

@@ -308,6 +308,10 @@ class AIMP_Shortcode {
 		}
 		wp_enqueue_style( 'aimp-configurator' );
 		wp_enqueue_script( 'aimp-configurator' );
+		// The matching dog bandana in the summary (AIMP_Klaus).
+		if ( class_exists( 'AIMP_Klaus' ) && AIMP_Klaus::offer_pattern() ) {
+			AIMP_Klaus::enqueue();
+		}
 		// The fabric step uses the shop pages' filter panel.
 		if ( ! wp_style_is( 'aimp-shop', 'registered' ) ) {
 			AIMP_Shop::register_assets();

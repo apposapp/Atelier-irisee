@@ -322,6 +322,16 @@ class AIMP_Catalog {
 		if ( is_wp_error( $terms ) ) {
 			return array();
 		}
+		// The Klaus collection (AIMP_Klaus) only when it is switched on for the customizer.
+		$hidden = self::hidden_pattern_cats();
+		$terms  = array_values(
+			array_filter(
+				$terms,
+				function ( $term ) use ( $hidden ) {
+					return ! in_array( (int) $term->term_id, $hidden, true );
+				}
+			)
+		);
 		return array_map(
 			function ( $term ) {
 				return array(
@@ -331,6 +341,15 @@ class AIMP_Catalog {
 			},
 			$terms
 		);
+	}
+
+	/**
+	 * Pattern categories the customizer leaves out: the Klaus collection when it is switched off there.
+	 *
+	 * @return int[]
+	 */
+	public static function hidden_pattern_cats() {
+		return class_exists( 'AIMP_Klaus' ) && ! AIMP_Klaus::in_configurator() ? AIMP_Klaus::tree() : array();
 	}
 
 	/**
@@ -944,12 +963,13 @@ class AIMP_Catalog {
 		$root = AIMP_Settings::get( 'pattern_cat' );
 		$tree = self::category_tree( $root );
 		// One or more pattern categories (any of them); none = all patterns.
-		$cats = array_values( array_intersect( array_map( 'absint', (array) $cat_id ), $tree ) );
+		$hidden = self::hidden_pattern_cats();
+		$cats   = array_values( array_diff( array_intersect( array_map( 'absint', (array) $cat_id ), $tree ), $hidden ) );
 		if ( ! $cats ) {
 			$cats = $root ? array( $root ) : array();
 		}
 
-		$result = self::query_products( $cats, 'variable', $page, AIMP_Settings::get( 'per_page' ) );
+		$result = self::query_products( $cats, 'variable', $page, AIMP_Settings::get( 'per_page' ), array(), $hidden );
 		$items  = array();
 		foreach ( $result['ids'] as $id ) {
 			$product = wc_get_product( $id );

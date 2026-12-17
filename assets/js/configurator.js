@@ -2154,6 +2154,10 @@
 			}
 		}, this);
 		html += '<p class="aimp-help">' + esc(t.lockedNote) + '</p>';
+		// The matching dog bandana of this fabric (klaus.js), added together with the kit.
+		if (window.aimpKlaus && s.size.fabric_units > 0 && s.fabric && !s.added) {
+			html += '<div class="aimp-klaus-offer" data-aimp-klaus data-mode="attach" data-fabric="' + esc(s.fabric.id) + '" data-pattern="' + esc(s.size.id) + '" data-discount="' + esc(discount) + '" hidden></div>';
+		}
 		if (design.cz_note) {
 			html += '<p class="aimp-help aimp-cz-note">' + esc(localText(design.cz_note)) + '</p>';
 		}
@@ -2166,6 +2170,9 @@
 			'</div><div data-role="save-message"></div></div>';
 		this.body.innerHTML = html;
 
+		if (window.aimpKlaus) {
+			window.aimpKlaus.scan(this.body);
+		}
 		this.body.querySelector('[data-action="back"]').addEventListener('click', function () {
 			self.prev();
 		});
@@ -2299,6 +2306,12 @@
 			var option = finishOf(s.size, n.type);
 			params[n.role] = n.qty(s.size) > 0 && selected && (!option || option === s.finish) ? selected.id : 0;
 		});
+		// The matching dog bandana (klaus.js), when the customer chose one.
+		var bandana = window.aimpKlaus ? window.aimpKlaus.choice(this.body.querySelector('[data-aimp-klaus]')) : null;
+		if (bandana) {
+			params.bandana = bandana.variation;
+			params.bandana_format = bandana.format;
+		}
 
 		secureRequest('add_to_cart', params)
 			.then(function (data) {
@@ -2308,6 +2321,9 @@
 				back.hidden = true;
 				self.renderSteps();
 				messages.innerHTML = '<div class="aimp-notice aimp-notice--success"><p>' + esc(data.message) + '</p></div>';
+				if (window.aimpKlaus) {
+					window.aimpKlaus.done(self.body.querySelector('[data-aimp-klaus]'));
+				}
 				// The step's button bar (at the bottom on phones) now offers the cart or a new kit.
 				var bar = self.body.querySelector('.aimp-step--summary > .aimp-actions');
 				bar.innerHTML =
