@@ -393,7 +393,7 @@ class AIMP_Digital {
 	 * @return array
 	 */
 	public static function account_tab( $tabs ) {
-		if ( is_user_logged_in() && self::owned( get_current_user_id() ) ) {
+		if ( is_user_logged_in() && ( self::is_staff() || self::owned( get_current_user_id() ) ) ) {
 			$tabs['digital'] = __( 'My digital patterns', 'atelier-irisee-master-plugin' );
 		}
 		return $tabs;
@@ -403,11 +403,95 @@ class AIMP_Digital {
 	 * My account → My digital patterns.
 	 */
 	public static function render_tab() {
-		$user = wp_get_current_user();
+		$user  = wp_get_current_user();
+		$owned = self::owned( $user->ID );
 		echo '<h2 class="aimp-account-title">' . esc_html__( 'My digital patterns', 'atelier-irisee-master-plugin' ) . '</h2>';
 		echo '<p class="aimp-account-intro">' . esc_html__( 'View and print your PDF patterns here. Print at 100% (actual size) and check the test square before you cut.', 'atelier-irisee-master-plugin' ) . '</p>';
+		if ( $owned || ! self::is_staff() ) {
+			self::render_owned( $user, $owned );
+		}
+		if ( self::is_staff() ) {
+			self::render_staff( $user );
+		}
+		self::enqueue_viewer();
+	}
+
+	/**
+	 * Shop staff (administrators, shop managers): may view every pattern's PDF without buying it.
+	 *
+	 * @return bool
+	 */
+	public static function is_staff() {
+		return is_user_logged_in() && current_user_can( 'edit_products' );
+	}
+
+	/**
+	 * Every Klaus collection pattern with a stored PDF, drafts too (to check a PDF before the pattern goes live).
+	 *
+	 * @return WC_Product[]
+	 */
+	private static function staff_list() {
+		if ( ! class_exists( 'AIMP_Klaus' ) ) {
+			return array();
+		}
+		$list = array();
+		foreach ( AIMP_Klaus::products( 'variable', array( 'publish', 'draft', 'pending', 'private' ), 200 ) as $product ) {
+			if ( '' !== self::file_path( $product ) ) {
+				$list[] = $product;
+			}
+		}
+		return $list;
+	}
+
+	/**
+	 * Staff section: every pattern's PDF, with a staff watermark.
+	 *
+	 * @param WP_User $user Staff member.
+	 */
+	private static function render_staff( $user ) {
+		echo '<h3 class="aimp-account-subtitle">' . esc_html__( 'All digital patterns (shop staff)', 'atelier-irisee-master-plugin' ) . '</h3>';
+		$list = self::staff_list();
+		if ( ! $list ) {
+			echo '<p class="aimp-account-intro">' . esc_html__( 'No pattern has a PDF yet. Upload one on the product: Price and stock → Pattern PDF.', 'atelier-irisee-master-plugin' ) . '</p>';
+			return;
+		}
+		$watermark = sprintf(
+			/* translators: %s: staff member's name */
+			__( '%s · staff copy · for personal use only', 'atelier-irisee-master-plugin' ),
+			$user->display_name
+		);
 		echo '<ul class="aimp-digital-list">';
-		foreach ( self::owned( $user->ID ) as $row ) {
+		foreach ( $list as $product ) {
+			$notes = array();
+			if ( 'publish' !== $product->get_status() ) {
+				$notes[] = __( 'Draft', 'atelier-irisee-master-plugin' );
+			}
+			if ( null === self::price( $product ) ) {
+				$notes[] = __( 'Not for sale as PDF yet', 'atelier-irisee-master-plugin' );
+			}
+			$image = $product->get_image_id();
+			printf(
+				'<li class="aimp-digital-item">%1$s<span class="aimp-digital-name">%2$s<small>%3$s</small></span><span class="aimp-digital-actions"><button type="button" class="aimp-button aimp-button--ghost" %4$s>%5$s</button><button type="button" class="aimp-button" %4$s data-print>%6$s</button></span></li>',
+				$image ? wp_get_attachment_image( $image, 'thumbnail', false, array( 'class' => 'aimp-digital-thumb' ) ) : '',
+				esc_html( wp_strip_all_tags( $product->get_name() ) ),
+				esc_html( implode( ' · ', $notes ) ),
+				self::viewer_attributes( array( 'product' => $product->get_id() ), $watermark ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in viewer_attributes().
+				esc_html__( 'View', 'atelier-irisee-master-plugin' ),
+				esc_html__( 'Print', 'atelier-irisee-master-plugin' )
+			);
+		}
+		echo '</ul>';
+	}
+
+	/**
+	 * The customer's own bought PDFs.
+	 *
+	 * @param WP_User $user  Customer.
+	 * @param array[] $owned From owned().
+	 */
+	private static function render_owned( $user, $owned ) {
+		echo '<ul class="aimp-digital-list">';
+		foreach ( $owned as $row ) {
 			$product = wc_get_product( $row['item']->get_product_id() );
 			$image   = $product ? $product->get_image_id() : 0;
 			printf(
@@ -428,7 +512,6 @@ class AIMP_Digital {
 			);
 		}
 		echo '</ul>';
-		self::enqueue_viewer();
 	}
 
 	/**

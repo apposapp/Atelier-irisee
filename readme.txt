@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.0
+Stable tag: 4.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 4.0.1 =
+* My account → My digital patterns for shop staff (administrators and shop managers): every Klaus collection pattern with a PDF, drafts too, to view and print without buying it, with a "staff copy" watermark.
 
 = 4.0.0 =
 * New: The Klaus collection, a pattern category for dog products (under Patterns; the name stays English in every language). Admin menu: "All dog bandana patterns" and "Add a dog bandana pattern"; same settings, sizes, fabric needs, price and stock as other patterns.

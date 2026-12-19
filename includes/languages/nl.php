@@ -3488,4 +3488,9 @@ return array(
 	'This pattern has no PDF.' => 'Dit patroon heeft geen PDF.',
 	'Preview · %s · for personal use only' => 'Voorbeeld · %s · enkel voor persoonlijk gebruik',
 	'This is how customers see the PDF in My account → My digital patterns, with their own name and order number on every page.' => 'Zo zien klanten de PDF in Mijn account → Mijn digitale patronen, met hun eigen naam en bestelnummer op elke pagina.',
+	// 4.0.1: shop staff see every digital pattern in My account.
+	'All digital patterns (shop staff)' => 'Alle digitale patronen (winkelteam)',
+	'No pattern has a PDF yet. Upload one on the product: Price and stock → Pattern PDF.' => 'Nog geen enkel patroon heeft een PDF. Upload er een bij het product: Prijs en voorraad → PDF van het patroon.',
+	'%s · staff copy · for personal use only' => '%s · exemplaar winkelteam · enkel voor persoonlijk gebruik',
+	'Not for sale as PDF yet' => 'Nog niet te koop als PDF',
 );

@@ -3488,4 +3488,9 @@ return array(
 	'This pattern has no PDF.' => 'Ce patron n\'a pas de PDF.',
 	'Preview · %s · for personal use only' => 'Aperçu · %s · usage personnel uniquement',
 	'This is how customers see the PDF in My account → My digital patterns, with their own name and order number on every page.' => 'Voici comment les clients voient le PDF dans Mon compte → Mes patrons numériques, avec leur propre nom et numéro de commande sur chaque page.',
+	// 4.0.1: shop staff see every digital pattern in My account.
+	'All digital patterns (shop staff)' => 'Tous les patrons numériques (équipe de la boutique)',
+	'No pattern has a PDF yet. Upload one on the product: Price and stock → Pattern PDF.' => 'Aucun patron n\'a encore de PDF. Ajoutez-en un sur le produit : Prix et stock → PDF du patron.',
+	'%s · staff copy · for personal use only' => '%s · copie de l\'équipe · usage personnel uniquement',
+	'Not for sale as PDF yet' => 'Pas encore en vente en PDF',
 );
