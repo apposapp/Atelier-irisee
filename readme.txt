@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 4.0.2 =
+* Digital patterns get two separate files: an Instructions PDF (optional) and the Pattern PDF (Price and stock card). My digital patterns, the staff section and the admin preview show View and Print per document, and the viewer shows which one is open. The "print at 100%" tip only shows for the pattern. A PDF stored before stays the pattern PDF.
 
 = 4.0.1 =
 * My account → My digital patterns for shop staff (administrators and shop managers): every Klaus collection pattern with a PDF, drafts too, to view and print without buying it, with a "staff copy" watermark.

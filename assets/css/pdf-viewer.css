@@ -41,8 +41,37 @@
 
 .aimp-digital-actions {
 	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+/* Per document (Instructions, Pattern PDF): its name, then View and Print. */
+.aimp-digital-doc {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.35rem 0.75rem;
+}
+
+.aimp-digital-doc-name {
+	font-weight: 600;
+}
+
+.aimp-digital-doc-buttons {
+	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem;
+}
+
+@media (max-width: 600px) {
+	.aimp-digital-actions {
+		flex: 1 1 100%;
+	}
+
+	.aimp-digital-doc {
+		justify-content: space-between;
+	}
 }
 
 /* The window over the page. */
@@ -73,9 +102,27 @@ html.aimp-pdfv-open body {
 	font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-.aimp-pdfv-status {
+.aimp-pdfv-head {
+	display: flex;
 	flex: 1 1 auto;
+	flex-direction: column;
 	min-width: 0;
+}
+
+.aimp-pdfv-title {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.aimp-pdfv-title + .aimp-pdfv-status {
+	font-weight: 400;
+	opacity: 0.8;
+}
+
+.aimp-pdfv-title[hidden],
+.aimp-pdfv-tip[hidden] {
+	display: none;
 }
 
 .aimp-pdfv .aimp-pdfv-print,

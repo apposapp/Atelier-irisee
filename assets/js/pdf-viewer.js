@@ -131,20 +131,26 @@
 		close();
 		var url = button.getAttribute('data-aimp-pdf');
 		var text = button.getAttribute('data-watermark') || '';
+		// The document's name ("Dog bandana pattern · Instructions"); the 100% tip only for a pattern (true size).
+		var title = button.getAttribute('data-title') || '';
+		var trueSize = button.getAttribute('data-scale') === '1';
 		var box = document.createElement('div');
 		box.className = 'aimp-pdfv';
 		box.setAttribute('role', 'dialog');
 		box.setAttribute('aria-modal', 'true');
-		box.setAttribute('aria-label', t.loading);
+		box.setAttribute('aria-label', title || t.loading);
 		box.innerHTML =
-			'<div class="aimp-pdfv-bar"><span class="aimp-pdfv-status" role="status" aria-live="polite"></span>' +
+			'<div class="aimp-pdfv-bar"><span class="aimp-pdfv-head"><span class="aimp-pdfv-title"></span><span class="aimp-pdfv-status" role="status" aria-live="polite"></span></span>' +
 			'<button type="button" class="aimp-pdfv-print" disabled></button><button type="button" class="aimp-pdfv-close"></button></div>' +
 			'<p class="aimp-pdfv-tip"></p><div class="aimp-pdfv-pages"></div>';
 		var status = box.querySelector('.aimp-pdfv-status');
 		var printButton = box.querySelector('.aimp-pdfv-print');
 		var closeButton = box.querySelector('.aimp-pdfv-close');
 		var pagesBox = box.querySelector('.aimp-pdfv-pages');
+		box.querySelector('.aimp-pdfv-title').textContent = title;
+		box.querySelector('.aimp-pdfv-title').hidden = !title;
 		box.querySelector('.aimp-pdfv-tip').textContent = t.tip;
+		box.querySelector('.aimp-pdfv-tip').hidden = !trueSize;
 		status.textContent = t.loading;
 		printButton.textContent = t.print;
 		closeButton.textContent = '×';

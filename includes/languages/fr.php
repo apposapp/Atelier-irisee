@@ -3493,4 +3493,10 @@ return array(
 	'No pattern has a PDF yet. Upload one on the product: Price and stock → Pattern PDF.' => 'Aucun patron n\'a encore de PDF. Ajoutez-en un sur le produit : Prix et stock → PDF du patron.',
 	'%s · staff copy · for personal use only' => '%s · copie de l\'équipe · usage personnel uniquement',
 	'Not for sale as PDF yet' => 'Pas encore en vente en PDF',
+	// 4.0.2: an instructions PDF next to the pattern PDF.
+	'Instructions' => 'Instructions',
+	'Instructions PDF' => 'PDF des instructions',
+	'Optional. Shown next to the pattern PDF.' => 'Facultatif. Affiché à côté du PDF du patron.',
+	'%1$s was not saved: choose a PDF file of at most %2$d MB.' => '%1$s n\'a pas été enregistré : choisissez un fichier PDF de %2$d Mo maximum.',
+	'%s could not be stored. Please try again.' => '%s n\'a pas pu être enregistré. Veuillez réessayer.',
 );

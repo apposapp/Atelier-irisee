@@ -3493,4 +3493,10 @@ return array(
 	'No pattern has a PDF yet. Upload one on the product: Price and stock → Pattern PDF.' => 'Nog geen enkel patroon heeft een PDF. Upload er een bij het product: Prijs en voorraad → PDF van het patroon.',
 	'%s · staff copy · for personal use only' => '%s · exemplaar winkelteam · enkel voor persoonlijk gebruik',
 	'Not for sale as PDF yet' => 'Nog niet te koop als PDF',
+	// 4.0.2: an instructions PDF next to the pattern PDF.
+	'Instructions' => 'Handleiding',
+	'Instructions PDF' => 'PDF met de handleiding',
+	'Optional. Shown next to the pattern PDF.' => 'Optioneel. Wordt naast de PDF van het patroon getoond.',
+	'%1$s was not saved: choose a PDF file of at most %2$d MB.' => '%1$s is niet bewaard: kies een PDF-bestand van maximaal %2$d MB.',
+	'%s could not be stored. Please try again.' => '%s kon niet bewaard worden. Probeer het opnieuw.',
 );

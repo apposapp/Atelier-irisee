@@ -22,6 +22,18 @@ class AIMP_Digital {
 	const META_PRICE = '_aimp_digital_price';
 	const META_FILE  = '_aimp_pdf_file';
 
+	/** The instructions PDF (optional, shown next to the pattern PDF). */
+	const META_INSTRUCTIONS = '_aimp_pdf_instructions';
+
+	/**
+	 * The documents of a PDF pattern, in the order they are shown: meta key, upload field, remove box. The pattern
+	 * keeps the 4.0.0 names (a PDF stored then is the pattern PDF).
+	 */
+	const DOCS = array(
+		'instructions' => array( '_aimp_pdf_instructions', 'aimp_pdf_instructions_upload', 'aimp_pdf_instructions_remove' ),
+		'pattern'      => array( '_aimp_pdf_file', 'aimp_pdf_upload', 'aimp_pdf_remove' ),
+	);
+
 	/** Cart item data: 'digital' for a PDF pattern. */
 	const CART_KEY = 'aimp_format';
 
@@ -72,13 +84,17 @@ class AIMP_Digital {
 	}
 
 	/**
-	 * The stored PDF's full path, '' when there is none.
+	 * A stored PDF's full path, '' when there is none.
 	 *
 	 * @param WC_Product $product Pattern.
+	 * @param string     $doc     'pattern' or 'instructions'.
 	 * @return string
 	 */
-	private static function file_path( $product ) {
-		$name = (string) $product->get_meta( self::META_FILE );
+	private static function file_path( $product, $doc = 'pattern' ) {
+		if ( ! isset( self::DOCS[ $doc ] ) ) {
+			return '';
+		}
+		$name = (string) $product->get_meta( self::DOCS[ $doc ][0] );
 		if ( '' === $name || basename( $name ) !== $name ) {
 			return '';
 		}
@@ -161,16 +177,26 @@ class AIMP_Digital {
 				'desc_tip'    => true,
 			)
 		);
-		$has = '' !== self::file_path( $product );
-		echo '<p class="form-field aimp-pdf-field"><label for="aimp_pdf_upload">' . esc_html__( 'Pattern PDF', 'atelier-irisee-master-plugin' ) . '</label>';
-		echo '<input type="file" id="aimp_pdf_upload" name="aimp_pdf_upload" accept="application/pdf,.pdf"> ';
-		if ( $has ) {
-			$preview = wp_nonce_url( admin_url( 'admin-post.php?action=aimp_pdf_preview&product=' . $product->get_id() ), 'aimp_pdf_preview_' . $product->get_id() );
-			echo '<br><span class="description">' . esc_html__( 'A PDF is stored. Choosing a new file replaces it.', 'atelier-irisee-master-plugin' ) . '</span> ';
-			echo '<a href="' . esc_url( $preview ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview the PDF viewer', 'atelier-irisee-master-plugin' ) . '</a>';
-			echo '<br><label class="aimp-pdf-remove"><input type="checkbox" name="aimp_pdf_remove" value="1"> ' . esc_html__( 'Remove the PDF', 'atelier-irisee-master-plugin' ) . '</label>';
+		$any = false;
+		foreach ( self::DOCS as $doc => $keys ) {
+			$has = '' !== self::file_path( $product, $doc );
+			$any = $any || $has;
+			echo '<p class="form-field aimp-pdf-field"><label for="' . esc_attr( $keys[1] ) . '">' . esc_html( self::doc_label( $doc, true ) ) . '</label>';
+			echo '<input type="file" id="' . esc_attr( $keys[1] ) . '" name="' . esc_attr( $keys[1] ) . '" accept="application/pdf,.pdf"> ';
+			if ( $has ) {
+				echo '<br><span class="description">' . esc_html__( 'A PDF is stored. Choosing a new file replaces it.', 'atelier-irisee-master-plugin' ) . '</span>';
+				echo '<br><label class="aimp-pdf-remove"><input type="checkbox" name="' . esc_attr( $keys[2] ) . '" value="1"> ' . esc_html__( 'Remove the PDF', 'atelier-irisee-master-plugin' ) . '</label>';
+			} elseif ( 'instructions' === $doc ) {
+				echo '<br><span class="description">' . esc_html__( 'Optional. Shown next to the pattern PDF.', 'atelier-irisee-master-plugin' ) . '</span>';
+			}
+			echo '</p>';
 		}
-		echo '<br><span class="description">' . esc_html(
+		echo '<p class="form-field aimp-pdf-field"><span class="description">';
+		if ( $any ) {
+			$preview = wp_nonce_url( admin_url( 'admin-post.php?action=aimp_pdf_preview&product=' . $product->get_id() ), 'aimp_pdf_preview_' . $product->get_id() );
+			echo '<a href="' . esc_url( $preview ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview the PDF viewer', 'atelier-irisee-master-plugin' ) . '</a><br>';
+		}
+		echo esc_html(
 			sprintf(
 				/* translators: %d: megabytes */
 				__( 'At most %d MB. Customers can view and print it in their account, never download it. Every page shows their name and order number; screenshots cannot be blocked on any website, the watermark makes a copied page traceable.', 'atelier-irisee-master-plugin' ),
@@ -180,7 +206,21 @@ class AIMP_Digital {
 	}
 
 	/**
-	 * Saves the PDF price and the PDF (inside WooCommerce's product save, which checked its nonce).
+	 * The name of a document: "Instructions" / "Pattern PDF" (customers), "Instructions PDF" / "Pattern PDF" (admin).
+	 *
+	 * @param string $doc   'pattern' or 'instructions'.
+	 * @param bool   $admin The upload field's label.
+	 * @return string
+	 */
+	public static function doc_label( $doc, $admin = false ) {
+		if ( 'instructions' === $doc ) {
+			return $admin ? __( 'Instructions PDF', 'atelier-irisee-master-plugin' ) : __( 'Instructions', 'atelier-irisee-master-plugin' );
+		}
+		return __( 'Pattern PDF', 'atelier-irisee-master-plugin' );
+	}
+
+	/**
+	 * Saves the PDF price and the PDFs (inside WooCommerce's product save, which checked its nonce).
 	 *
 	 * @param WC_Product $product Product.
 	 */
@@ -193,32 +233,46 @@ class AIMP_Digital {
 			$price = wc_format_decimal( wc_clean( wp_unslash( $_POST[ self::META_PRICE ] ) ) );
 			$product->update_meta_data( self::META_PRICE, '' !== $price && (float) $price > 0 ? $price : '' );
 		}
-		$old = (string) $product->get_meta( self::META_FILE );
-		if ( ! empty( $_POST['aimp_pdf_remove'] ) && '' !== $old ) {
-			self::delete_file( $old );
-			$product->delete_meta_data( self::META_FILE );
-			$old = '';
+		foreach ( self::DOCS as $doc => $keys ) {
+			$old = (string) $product->get_meta( $keys[0] );
+			if ( ! empty( $_POST[ $keys[2] ] ) && '' !== $old ) {
+				self::delete_file( $old );
+				$product->delete_meta_data( $keys[0] );
+				$old = '';
+			}
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked below (size, PDF header).
+			$file = isset( $_FILES[ $keys[1] ] ) && is_array( $_FILES[ $keys[1] ] ) ? $_FILES[ $keys[1] ] : null;
+			if ( ! $file || empty( $file['tmp_name'] ) || UPLOAD_ERR_OK !== (int) $file['error'] || ! is_uploaded_file( $file['tmp_name'] ) ) {
+				continue;
+			}
+			if ( (int) $file['size'] > self::MAX_MB * MB_IN_BYTES || ! self::is_pdf( $file['tmp_name'] ) ) {
+				WC_Admin_Meta_Boxes::add_error(
+					sprintf(
+						/* translators: 1: Instructions PDF or Pattern PDF, 2: megabytes */
+						__( '%1$s was not saved: choose a PDF file of at most %2$d MB.', 'atelier-irisee-master-plugin' ),
+						self::doc_label( $doc, true ),
+						self::MAX_MB
+					)
+				);
+				continue;
+			}
+			$name = $doc . '-' . $product->get_id() . '-' . wp_generate_password( 20, false, false ) . '.pdf';
+			if ( ! @move_uploaded_file( $file['tmp_name'], self::dir() . $name ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- reported below.
+				WC_Admin_Meta_Boxes::add_error(
+					sprintf(
+						/* translators: %s: Instructions PDF or Pattern PDF */
+						__( '%s could not be stored. Please try again.', 'atelier-irisee-master-plugin' ),
+						self::doc_label( $doc, true )
+					)
+				);
+				continue;
+			}
+			if ( '' !== $old ) {
+				self::delete_file( $old );
+			}
+			$product->update_meta_data( $keys[0], $name );
 		}
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked below (size, PDF header).
-		$file = isset( $_FILES['aimp_pdf_upload'] ) && is_array( $_FILES['aimp_pdf_upload'] ) ? $_FILES['aimp_pdf_upload'] : null;
 		// phpcs:enable
-		if ( ! $file || empty( $file['tmp_name'] ) || UPLOAD_ERR_OK !== (int) $file['error'] || ! is_uploaded_file( $file['tmp_name'] ) ) {
-			return;
-		}
-		if ( (int) $file['size'] > self::MAX_MB * MB_IN_BYTES || ! self::is_pdf( $file['tmp_name'] ) ) {
-			WC_Admin_Meta_Boxes::add_error( __( 'The pattern PDF was not saved: choose a PDF file of at most 60 MB.', 'atelier-irisee-master-plugin' ) );
-			return;
-		}
-		$name = 'pattern-' . $product->get_id() . '-' . wp_generate_password( 20, false, false ) . '.pdf';
-		$dir  = self::dir();
-		if ( ! @move_uploaded_file( $file['tmp_name'], $dir . $name ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- reported below.
-			WC_Admin_Meta_Boxes::add_error( __( 'The pattern PDF could not be stored. Please try again.', 'atelier-irisee-master-plugin' ) );
-			return;
-		}
-		if ( '' !== $old ) {
-			self::delete_file( $old );
-		}
-		$product->update_meta_data( self::META_FILE, $name );
 	}
 
 	/**
@@ -436,7 +490,7 @@ class AIMP_Digital {
 		}
 		$list = array();
 		foreach ( AIMP_Klaus::products( 'variable', array( 'publish', 'draft', 'pending', 'private' ), 200 ) as $product ) {
-			if ( '' !== self::file_path( $product ) ) {
+			if ( self::docs( $product ) ) {
 				$list[] = $product;
 			}
 		}
@@ -444,7 +498,68 @@ class AIMP_Digital {
 	}
 
 	/**
-	 * Staff section: every pattern's PDF, with a staff watermark.
+	 * The documents a pattern has, in their order (instructions, pattern).
+	 *
+	 * @param WC_Product|null $product Pattern.
+	 * @return string[]
+	 */
+	private static function docs( $product ) {
+		$docs = array();
+		if ( $product instanceof WC_Product ) {
+			foreach ( array_keys( self::DOCS ) as $doc ) {
+				if ( '' !== self::file_path( $product, $doc ) ) {
+					$docs[] = $doc;
+				}
+			}
+		}
+		return $docs;
+	}
+
+	/**
+	 * Per document of a pattern: its name with a View and a Print button.
+	 *
+	 * @param array      $args      item (order item) or product (staff, preview).
+	 * @param string     $watermark Text on the pages.
+	 * @param string     $name      Pattern name (the viewer's title).
+	 * @param WC_Product $product   Pattern.
+	 * @return string HTML.
+	 */
+	private static function doc_buttons( $args, $watermark, $name, $product ) {
+		$html = '';
+		foreach ( self::docs( $product ) as $doc ) {
+			$attributes = self::viewer_attributes( $args + array( 'doc' => $doc ), $watermark, $name . ' · ' . self::doc_label( $doc ) );
+			$html      .= sprintf(
+				'<span class="aimp-digital-doc"><span class="aimp-digital-doc-name">%1$s</span><span class="aimp-digital-doc-buttons"><button type="button" class="aimp-button aimp-button--ghost" %2$s>%3$s</button><button type="button" class="aimp-button" %2$s data-print>%4$s</button></span></span>',
+				esc_html( self::doc_label( $doc ) ),
+				$attributes,
+				esc_html__( 'View', 'atelier-irisee-master-plugin' ),
+				esc_html__( 'Print', 'atelier-irisee-master-plugin' )
+			);
+		}
+		return $html;
+	}
+
+	/**
+	 * One pattern in a list: picture, name, a small line, the document buttons.
+	 *
+	 * @param WC_Product|null $product Pattern.
+	 * @param string          $name    Name.
+	 * @param string          $note    Small line.
+	 * @param string          $buttons From doc_buttons().
+	 */
+	private static function list_row( $product, $name, $note, $buttons ) {
+		$image = $product ? $product->get_image_id() : 0;
+		printf(
+			'<li class="aimp-digital-item">%1$s<span class="aimp-digital-name">%2$s<small>%3$s</small></span><span class="aimp-digital-actions">%4$s</span></li>',
+			$image ? wp_get_attachment_image( $image, 'thumbnail', false, array( 'class' => 'aimp-digital-thumb' ) ) : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core image HTML.
+			esc_html( $name ),
+			esc_html( $note ),
+			$buttons // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in doc_buttons().
+		);
+	}
+
+	/**
+	 * Staff section: every pattern's PDFs, with a staff watermark.
 	 *
 	 * @param WP_User $user Staff member.
 	 */
@@ -469,16 +584,8 @@ class AIMP_Digital {
 			if ( null === self::price( $product ) ) {
 				$notes[] = __( 'Not for sale as PDF yet', 'atelier-irisee-master-plugin' );
 			}
-			$image = $product->get_image_id();
-			printf(
-				'<li class="aimp-digital-item">%1$s<span class="aimp-digital-name">%2$s<small>%3$s</small></span><span class="aimp-digital-actions"><button type="button" class="aimp-button aimp-button--ghost" %4$s>%5$s</button><button type="button" class="aimp-button" %4$s data-print>%6$s</button></span></li>',
-				$image ? wp_get_attachment_image( $image, 'thumbnail', false, array( 'class' => 'aimp-digital-thumb' ) ) : '',
-				esc_html( wp_strip_all_tags( $product->get_name() ) ),
-				esc_html( implode( ' · ', $notes ) ),
-				self::viewer_attributes( array( 'product' => $product->get_id() ), $watermark ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in viewer_attributes().
-				esc_html__( 'View', 'atelier-irisee-master-plugin' ),
-				esc_html__( 'Print', 'atelier-irisee-master-plugin' )
-			);
+			$name = wp_strip_all_tags( $product->get_name() );
+			self::list_row( $product, $name, implode( ' · ', $notes ), self::doc_buttons( array( 'product' => $product->get_id() ), $watermark, $name, $product ) );
 		}
 		echo '</ul>';
 	}
@@ -493,23 +600,13 @@ class AIMP_Digital {
 		echo '<ul class="aimp-digital-list">';
 		foreach ( $owned as $row ) {
 			$product = wc_get_product( $row['item']->get_product_id() );
-			$image   = $product ? $product->get_image_id() : 0;
-			printf(
-				'<li class="aimp-digital-item">%1$s<span class="aimp-digital-name">%2$s<small>%3$s</small></span><span class="aimp-digital-actions"><button type="button" class="aimp-button aimp-button--ghost" %4$s>%5$s</button><button type="button" class="aimp-button" %4$s data-print>%6$s</button></span></li>',
-				$image ? wp_get_attachment_image( $image, 'thumbnail', false, array( 'class' => 'aimp-digital-thumb' ) ) : '',
-				esc_html( $row['name'] ),
-				esc_html(
-					sprintf(
-						/* translators: 1: order number, 2: date */
-						__( 'Order #%1$s, %2$s', 'atelier-irisee-master-plugin' ),
-						$row['order']->get_order_number(),
-						wc_format_datetime( $row['order']->get_date_created() )
-					)
-				),
-				self::viewer_attributes( array( 'item' => $row['item_id'] ), self::watermark( $user, $row['order'] ) ),
-				esc_html__( 'View', 'atelier-irisee-master-plugin' ),
-				esc_html__( 'Print', 'atelier-irisee-master-plugin' )
+			$note    = sprintf(
+				/* translators: 1: order number, 2: date */
+				__( 'Order #%1$s, %2$s', 'atelier-irisee-master-plugin' ),
+				$row['order']->get_order_number(),
+				wc_format_datetime( $row['order']->get_date_created() )
 			);
+			self::list_row( $product, $row['name'], $note, self::doc_buttons( array( 'item' => $row['item_id'] ), self::watermark( $user, $row['order'] ), $row['name'], $product ) );
 		}
 		echo '</ul>';
 	}
@@ -536,22 +633,31 @@ class AIMP_Digital {
 	/**
 	 * The data attributes of a View / Print button.
 	 *
-	 * @param array  $args      item (order item) or product (admin preview).
+	 * @param array  $args      item (order item) or product (staff, preview), and doc.
 	 * @param string $watermark Text on the pages.
+	 * @param string $title     The viewer's title.
 	 * @return string
 	 */
-	private static function viewer_attributes( $args, $watermark ) {
-		$key  = isset( $args['item'] ) ? 'item' : 'product';
-		$id   = (int) $args[ $key ];
-		$url  = add_query_arg(
+	private static function viewer_attributes( $args, $watermark, $title ) {
+		$key = isset( $args['item'] ) ? 'item' : 'product';
+		$id  = (int) $args[ $key ];
+		$doc = isset( $args['doc'] ) && isset( self::DOCS[ $args['doc'] ] ) ? $args['doc'] : 'pattern';
+		$url = add_query_arg(
 			array(
 				'action' => 'aimp_pdf',
 				$key     => $id,
-				'nonce'  => wp_create_nonce( 'aimp_pdf_' . $key . '_' . $id ),
+				'doc'    => $doc,
+				'nonce'  => wp_create_nonce( 'aimp_pdf_' . $key . '_' . $id . '_' . $doc ),
 			),
 			admin_url( 'admin-ajax.php' )
 		);
-		return sprintf( 'data-aimp-pdf="%1$s" data-watermark="%2$s"', esc_url( $url ), esc_attr( $watermark ) );
+		return sprintf(
+			'data-aimp-pdf="%1$s" data-watermark="%2$s" data-title="%3$s"%4$s',
+			esc_url( $url ),
+			esc_attr( $watermark ),
+			esc_attr( $title ),
+			'pattern' === $doc ? ' data-scale="1"' : ''
+		);
 	}
 
 	/**
@@ -591,18 +697,19 @@ class AIMP_Digital {
 		$item_id    = isset( $_GET['item'] ) ? absint( wp_unslash( $_GET['item'] ) ) : 0;
 		$product_id = isset( $_GET['product'] ) ? absint( wp_unslash( $_GET['product'] ) ) : 0;
 		$nonce      = isset( $_GET['nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['nonce'] ) ) : '';
+		$doc        = isset( $_GET['doc'] ) ? sanitize_key( wp_unslash( $_GET['doc'] ) ) : '';
 		// phpcs:enable
 		$viewer = isset( $_SERVER['HTTP_X_AIMP_VIEWER'] ) ? sanitize_key( wp_unslash( $_SERVER['HTTP_X_AIMP_VIEWER'] ) ) : '';
 		$deny   = function () {
 			status_header( 403 );
 			exit;
 		};
-		if ( '1' !== $viewer || ! is_user_logged_in() ) {
+		if ( '1' !== $viewer || ! is_user_logged_in() || ! isset( self::DOCS[ $doc ] ) ) {
 			$deny();
 		}
 		$product = null;
 		if ( $item_id ) {
-			if ( ! wp_verify_nonce( $nonce, 'aimp_pdf_item_' . $item_id ) ) {
+			if ( ! wp_verify_nonce( $nonce, 'aimp_pdf_item_' . $item_id . '_' . $doc ) ) {
 				$deny();
 			}
 			$owned = wp_list_pluck( self::owned( get_current_user_id() ), 'item', 'item_id' );
@@ -611,12 +718,12 @@ class AIMP_Digital {
 			}
 			$product = wc_get_product( $owned[ $item_id ]->get_product_id() );
 		} elseif ( $product_id ) {
-			if ( ! wp_verify_nonce( $nonce, 'aimp_pdf_product_' . $product_id ) || ! current_user_can( 'edit_product', $product_id ) ) {
+			if ( ! wp_verify_nonce( $nonce, 'aimp_pdf_product_' . $product_id . '_' . $doc ) || ! current_user_can( 'edit_product', $product_id ) ) {
 				$deny();
 			}
 			$product = wc_get_product( $product_id );
 		}
-		$path = $product ? self::file_path( $product ) : '';
+		$path = $product ? self::file_path( $product, $doc ) : '';
 		if ( '' === $path ) {
 			status_header( 404 );
 			exit;
@@ -644,7 +751,7 @@ class AIMP_Digital {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'atelier-irisee-master-plugin' ) );
 		}
 		$product = wc_get_product( $product_id );
-		if ( ! $product || '' === self::file_path( $product ) ) {
+		if ( ! $product || ! self::docs( $product ) ) {
 			wp_die( esc_html__( 'This pattern has no PDF.', 'atelier-irisee-master-plugin' ) );
 		}
 		self::enqueue_viewer();
@@ -661,18 +768,15 @@ class AIMP_Digital {
 <meta name="robots" content="noindex">
 <title><?php echo esc_html( wp_strip_all_tags( $product->get_name() ) ); ?></title>
 <?php wp_print_styles( array( 'aimp-pdf-viewer' ) ); ?>
-<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f6f1ea;color:#3d3428}.aimp-pdf-preview-head{padding:24px;max-width:760px;margin:0 auto}.aimp-pdf-preview-head button{font:inherit;padding:10px 18px;margin-right:8px;border-radius:999px;border:1px solid #b08d57;background:#b08d57;color:#fff;cursor:pointer}.aimp-pdf-preview-head button.is-ghost{background:#fff;color:#8a6a33}</style>
+<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f6f1ea;color:#3d3428}.aimp-pdf-preview-head{padding:24px;max-width:760px;margin:0 auto}.aimp-pdf-preview-head .aimp-button{font:inherit;padding:10px 18px;border-radius:999px;border:1px solid #b08d57;background:#b08d57;color:#fff;cursor:pointer}.aimp-pdf-preview-head .aimp-button--ghost{background:#fff;color:#8a6a33}.aimp-pdf-preview-head .aimp-digital-actions{margin-top:16px}</style>
 </head>
 <body>
 <div class="aimp-pdf-preview-head">
 	<h1><?php echo esc_html( wp_strip_all_tags( $product->get_name() ) ); ?></h1>
 	<p><?php esc_html_e( 'This is how customers see the PDF in My account → My digital patterns, with their own name and order number on every page.', 'atelier-irisee-master-plugin' ); ?></p>
-	<p>
-		<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in viewer_attributes(). ?>
-		<button type="button" class="is-ghost" <?php echo self::viewer_attributes( array( 'product' => $product_id ), $watermark ); ?>><?php esc_html_e( 'View', 'atelier-irisee-master-plugin' ); ?></button>
-		<?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in viewer_attributes(). ?>
-		<button type="button" <?php echo self::viewer_attributes( array( 'product' => $product_id ), $watermark ); ?> data-print><?php esc_html_e( 'Print', 'atelier-irisee-master-plugin' ); ?></button>
-	</p>
+	<div class="aimp-digital-actions">
+		<?php echo self::doc_buttons( array( 'product' => $product_id ), $watermark, wp_strip_all_tags( $product->get_name() ), $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in doc_buttons(). ?>
+	</div>
 </div>
 <?php wp_print_scripts( array( 'aimp-pdf-viewer' ) ); ?>
 </body>
