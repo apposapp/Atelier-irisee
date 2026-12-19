@@ -2993,7 +2993,7 @@ class AIMP_Design {
 			$computer .= $g . ' .aimp-gallery-thumbs{display:none!important}' . $g . ' .aimp-gallery-dots{display:flex!important;justify-content:center;gap:.5rem;margin-top:.6rem}' . $g . ' .aimp-gallery-dot{width:.6rem;height:.6rem;min-height:0;padding:0;border:1px solid var(--aimp-gold);border-radius:50%;background:transparent;cursor:pointer}' . $g . ' .aimp-gallery-dot.is-active{background:var(--aimp-gold)}';
 		}
 		if ( isset( $ratios[ $get( 'product-page', 'g_ratio' ) ] ) ) {
-			$css .= $g . ' .aimp-gallery-main img{width:100%;aspect-ratio:' . $ratios[ $get( 'product-page', 'g_ratio' ) ] . '!important;object-fit:cover}';
+			$css .= $g . ' .aimp-gallery-main img{width:100%;aspect-ratio:' . $ratios[ $get( 'product-page', 'g_ratio' ) ] . '!important;object-fit:contain}';
 		}
 		if ( $get( 'product-page', 'g_nozoom' ) ) {
 			$css .= $g . ' .aimp-gallery-main.is-zooming img{transform:none!important}';

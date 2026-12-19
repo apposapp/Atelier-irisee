@@ -55,6 +55,12 @@
 	border-radius: calc(var(--aimp-panel-radius) - 6px);
 }
 
+/* The main picture is always shown whole (a portrait or landscape picture is not cut off to fill the square);
+   the page shows around it. Cards and thumbnails keep filling their box. */
+:is(.aimp-product, #aimp-specificity) .aimp-gallery .aimp-gallery-main img {
+	object-fit: contain;
+}
+
 .aimp-gallery-main img.is-zoomable {
 	cursor: zoom-in;
 }

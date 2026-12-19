@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.4
+Stable tag: 4.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 4.0.5 =
+* Product page: the main picture is always shown whole inside its frame (a portrait or landscape picture is no longer cut off to fill the square), also with a picture shape chosen in the Design studio. Cards and thumbnails keep filling their box.
 
 = 4.0.4 =
 * The PDF viewer no longer draws a watermark (name, order number) on the pages, on screen or when printed.
