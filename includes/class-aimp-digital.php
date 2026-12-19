@@ -7,8 +7,7 @@
  * - In the cart a PDF pattern has its own price, needs no shipping and uses no paper stock (cart item "aimp_format").
  * - My account → My digital patterns: the bought PDFs, to view and print on the page itself, never to download.
  *   The file only comes through admin-ajax.php?action=aimp_pdf for its owner, and the viewer (assets/js/pdf-viewer.js,
- *   Mozilla's PDF.js in assets/pdfjs/) draws every page with the customer's name and order number on it.
- *   Screenshots cannot be blocked on any website: the watermark makes a copied page traceable.
+ *   Mozilla's PDF.js in assets/pdfjs/) draws every page on the page itself. Screenshots cannot be blocked on any website.
  *
  * @package AtelierIriseeMasterPlugin
  */
@@ -203,7 +202,7 @@ class AIMP_Digital {
 		echo esc_html(
 			sprintf(
 				/* translators: %d: megabytes */
-				__( 'At most %d MB. Customers can view and print it in their account, never download it. Every page shows their name and order number; screenshots cannot be blocked on any website, the watermark makes a copied page traceable.', 'atelier-irisee-master-plugin' ),
+				__( 'At most %d MB. Customers can view and print it in their account, never download it.', 'atelier-irisee-master-plugin' ),
 				self::MAX_MB
 			)
 		) . '</span></p>';
@@ -464,15 +463,14 @@ class AIMP_Digital {
 	 * My account → My digital patterns.
 	 */
 	public static function render_tab() {
-		$user  = wp_get_current_user();
-		$owned = self::owned( $user->ID );
+		$owned = self::owned( get_current_user_id() );
 		echo '<h2 class="aimp-account-title">' . esc_html__( 'My digital patterns', 'atelier-irisee-master-plugin' ) . '</h2>';
 		echo '<p class="aimp-account-intro">' . esc_html__( 'View and print your PDF patterns here. Print at 100% (actual size) and check the test square before you cut.', 'atelier-irisee-master-plugin' ) . '</p>';
 		if ( $owned || ! self::is_staff() ) {
-			self::render_owned( $user, $owned );
+			self::render_owned( $owned );
 		}
 		if ( self::is_staff() ) {
-			self::render_staff( $user );
+			self::render_staff();
 		}
 		self::enqueue_viewer();
 	}
@@ -526,15 +524,14 @@ class AIMP_Digital {
 	 * Per document of a pattern: its name with a View and a Print button.
 	 *
 	 * @param array      $args      item (order item) or product (staff, preview).
-	 * @param string     $watermark Text on the pages.
 	 * @param string     $name      Pattern name (the viewer's title).
 	 * @param WC_Product $product   Pattern.
 	 * @return string HTML.
 	 */
-	private static function doc_buttons( $args, $watermark, $name, $product ) {
+	private static function doc_buttons( $args, $name, $product ) {
 		$html = '';
 		foreach ( self::docs( $product ) as $doc ) {
-			$attributes = self::viewer_attributes( $args + array( 'doc' => $doc ), $watermark, $name . ' · ' . self::doc_label( $doc ) );
+			$attributes = self::viewer_attributes( $args + array( 'doc' => $doc ), $name . ' · ' . self::doc_label( $doc ) );
 			$html      .= sprintf(
 				'<span class="aimp-digital-doc"><span class="aimp-digital-doc-name">%1$s</span><span class="aimp-digital-doc-buttons"><button type="button" class="aimp-button aimp-button--ghost" %2$s>%3$s</button><button type="button" class="aimp-button" %2$s data-print>%4$s</button></span></span>',
 				esc_html( self::doc_label( $doc ) ),
@@ -566,22 +563,15 @@ class AIMP_Digital {
 	}
 
 	/**
-	 * Staff section: every pattern's PDFs, with a staff watermark.
-	 *
-	 * @param WP_User $user Staff member.
+	 * Staff section: every pattern's PDFs.
 	 */
-	private static function render_staff( $user ) {
+	private static function render_staff() {
 		echo '<h3 class="aimp-account-subtitle">' . esc_html__( 'All digital patterns (shop staff)', 'atelier-irisee-master-plugin' ) . '</h3>';
 		$list = self::staff_list();
 		if ( ! $list ) {
 			echo '<p class="aimp-account-intro">' . esc_html__( 'No pattern has a PDF yet. Upload one on the product: Price and stock → Pattern PDF.', 'atelier-irisee-master-plugin' ) . '</p>';
 			return;
 		}
-		$watermark = sprintf(
-			/* translators: %s: staff member's name */
-			__( '%s · staff copy · for personal use only', 'atelier-irisee-master-plugin' ),
-			$user->display_name
-		);
 		echo '<ul class="aimp-digital-list">';
 		foreach ( $list as $product ) {
 			$notes = array();
@@ -592,7 +582,7 @@ class AIMP_Digital {
 				$notes[] = __( 'Not for sale as PDF yet', 'atelier-irisee-master-plugin' );
 			}
 			$name = wp_strip_all_tags( $product->get_name() );
-			self::list_row( $product, $name, implode( ' · ', $notes ), self::doc_buttons( array( 'product' => $product->get_id() ), $watermark, $name, $product ) );
+			self::list_row( $product, $name, implode( ' · ', $notes ), self::doc_buttons( array( 'product' => $product->get_id() ), $name, $product ) );
 		}
 		echo '</ul>';
 	}
@@ -600,10 +590,9 @@ class AIMP_Digital {
 	/**
 	 * The customer's own bought PDFs.
 	 *
-	 * @param WP_User $user  Customer.
 	 * @param array[] $owned From owned().
 	 */
-	private static function render_owned( $user, $owned ) {
+	private static function render_owned( $owned ) {
 		echo '<ul class="aimp-digital-list">';
 		foreach ( $owned as $row ) {
 			$product = wc_get_product( $row['item']->get_product_id() );
@@ -613,39 +602,19 @@ class AIMP_Digital {
 				$row['order']->get_order_number(),
 				wc_format_datetime( $row['order']->get_date_created() )
 			);
-			self::list_row( $product, $row['name'], $note, self::doc_buttons( array( 'item' => $row['item_id'] ), self::watermark( $user, $row['order'] ), $row['name'], $product ) );
+			self::list_row( $product, $row['name'], $note, self::doc_buttons( array( 'item' => $row['item_id'] ), $row['name'], $product ) );
 		}
 		echo '</ul>';
-	}
-
-	/**
-	 * The text on every page: the customer's name, the order number and the date of the order.
-	 *
-	 * @param WP_User  $user  Customer.
-	 * @param WC_Order $order Order.
-	 * @return string
-	 */
-	private static function watermark( $user, $order ) {
-		$name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
-		$name = '' !== $name ? $name : $user->display_name;
-		return sprintf(
-			/* translators: 1: customer name, 2: order number, 3: date */
-			__( '%1$s · order #%2$s · %3$s · for personal use only', 'atelier-irisee-master-plugin' ),
-			$name,
-			$order->get_order_number(),
-			wc_format_datetime( $order->get_date_created() )
-		);
 	}
 
 	/**
 	 * The data attributes of a View / Print button.
 	 *
 	 * @param array  $args      item (order item) or product (staff, preview), and doc.
-	 * @param string $watermark Text on the pages.
-	 * @param string $title     The viewer's title.
+	 * @param string $title The viewer's title.
 	 * @return string
 	 */
-	private static function viewer_attributes( $args, $watermark, $title ) {
+	private static function viewer_attributes( $args, $title ) {
 		$key = isset( $args['item'] ) ? 'item' : 'product';
 		$id  = (int) $args[ $key ];
 		$doc = isset( $args['doc'] ) && isset( self::DOCS[ $args['doc'] ] ) ? $args['doc'] : 'pattern';
@@ -659,9 +628,8 @@ class AIMP_Digital {
 			admin_url( 'admin-ajax.php' )
 		);
 		return sprintf(
-			'data-aimp-pdf="%1$s" data-watermark="%2$s" data-title="%3$s"%4$s',
+			'data-aimp-pdf="%1$s" data-title="%2$s"%3$s',
 			esc_url( $url ),
-			esc_attr( $watermark ),
 			esc_attr( $title ),
 			'' !== self::DOCS[ $doc ][3] ? ' data-scale="1" data-paper="' . esc_attr( self::DOCS[ $doc ][3] ) . '"' : ''
 		);
@@ -763,11 +731,6 @@ class AIMP_Digital {
 			wp_die( esc_html__( 'This pattern has no PDF.', 'atelier-irisee-master-plugin' ) );
 		}
 		self::enqueue_viewer();
-		$watermark = sprintf(
-			/* translators: %s: shop name */
-			__( 'Preview · %s · for personal use only', 'atelier-irisee-master-plugin' ),
-			get_bloginfo( 'name' )
-		);
 		?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -781,9 +744,9 @@ class AIMP_Digital {
 <body>
 <div class="aimp-pdf-preview-head">
 	<h1><?php echo esc_html( wp_strip_all_tags( $product->get_name() ) ); ?></h1>
-	<p><?php esc_html_e( 'This is how customers see the PDF in My account → My digital patterns, with their own name and order number on every page.', 'atelier-irisee-master-plugin' ); ?></p>
+	<p><?php esc_html_e( 'This is how customers see the PDF in My account → My digital patterns.', 'atelier-irisee-master-plugin' ); ?></p>
 	<div class="aimp-digital-actions">
-		<?php echo self::doc_buttons( array( 'product' => $product_id ), $watermark, wp_strip_all_tags( $product->get_name() ), $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in doc_buttons(). ?>
+		<?php echo self::doc_buttons( array( 'product' => $product_id ), wp_strip_all_tags( $product->get_name() ), $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in doc_buttons(). ?>
 	</div>
 </div>
 <?php wp_print_scripts( array( 'aimp-pdf-viewer' ) ); ?>

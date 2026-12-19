@@ -1,10 +1,9 @@
 /**
  * The digital pattern viewer (AIMP_Digital): My account → My digital patterns, and the shop's preview.
  *
- * Buttons with data-aimp-pdf (the file's address) and data-watermark (the customer's name and order) open the PDF in
- * a window on the page; data-print prints it straight away. The file is fetched with a header a normal link cannot
- * send, drawn page by page on canvases by PDF.js (assets/pdfjs, loaded only when needed), and every page, also when
- * printed, carries the watermark. There is no file to save: no download button, no text layer, no right-click menu,
+ * Buttons with data-aimp-pdf (the file's address) open the PDF in a window on the page; data-print prints it straight
+ * away. The file is fetched with a header a normal link cannot send and drawn page by page on canvases by PDF.js
+ * (assets/pdfjs, loaded only when needed). There is no file to save: no download button, no text layer, no right-click menu,
  * and Ctrl/Cmd+S and +P use the viewer's own print. Screenshots cannot be blocked on any website.
  */
 (function () {
@@ -67,34 +66,8 @@
 		return docs[url];
 	}
 
-	// The watermark: the text diagonally across the page, a few times, and once along the bottom.
-	function watermark(ctx, width, height, text) {
-		ctx.save();
-		var size = Math.max(12, Math.round(Math.min(width, height) / 26));
-		ctx.font = '600 ' + size + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-		ctx.fillStyle = 'rgba(120, 90, 40, 0.16)';
-		ctx.textAlign = 'center';
-		ctx.textBaseline = 'middle';
-		ctx.translate(width / 2, height / 2);
-		ctx.rotate(-Math.atan2(height, width));
-		var diagonal = Math.sqrt(width * width + height * height);
-		var step = size * 7;
-		for (var y = -diagonal / 2; y <= diagonal / 2; y += step) {
-			ctx.fillText(text, 0, y);
-		}
-		ctx.restore();
-		ctx.save();
-		var small = Math.max(9, Math.round(size / 2.4));
-		ctx.font = '600 ' + small + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
-		ctx.fillStyle = 'rgba(80, 60, 30, 0.55)';
-		ctx.textAlign = 'center';
-		ctx.textBaseline = 'bottom';
-		ctx.fillText(text, width / 2, height - small * 0.6);
-		ctx.restore();
-	}
-
-	// One page on a canvas at a scale, with the watermark.
-	function draw(doc, number, scale, text) {
+	// One page on a canvas at a scale.
+	function draw(doc, number, scale) {
 		return doc.getPage(number).then(function (page) {
 			var viewport = page.getViewport({ scale: scale });
 			var canvas = document.createElement('canvas');
@@ -102,7 +75,6 @@
 			canvas.height = Math.floor(viewport.height);
 			var ctx = canvas.getContext('2d');
 			return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function () {
-				watermark(ctx, canvas.width, canvas.height, text);
 				// The page's real size in inches (72 points each), for printing at 100%.
 				var base = page.getViewport({ scale: 1 });
 				canvas.setAttribute('data-inches', (base.width / 72).toFixed(3) + ',' + (base.height / 72).toFixed(3));
@@ -130,7 +102,6 @@
 	function openViewer(button, printNow) {
 		close();
 		var url = button.getAttribute('data-aimp-pdf');
-		var text = button.getAttribute('data-watermark') || '';
 		// The document's name ("Dog bandana pattern · Instructions"); the 100% tip only for a pattern (true size).
 		var title = button.getAttribute('data-title') || '';
 		var trueSize = button.getAttribute('data-scale') === '1';
@@ -158,7 +129,7 @@
 		closeButton.setAttribute('aria-label', t.close);
 		document.body.appendChild(box);
 		document.documentElement.classList.add('aimp-pdfv-open');
-		current = { box: box, opener: button, url: url, text: text, doc: null, observer: null };
+		current = { box: box, opener: button, url: url, doc: null, observer: null };
 		var mine = current;
 		closeButton.addEventListener('click', close);
 		closeButton.focus();
@@ -197,7 +168,7 @@
 						}
 						return doc.getPage(number).then(function (page) {
 							var base = page.getViewport({ scale: 1 });
-							return draw(doc, number, (width / base.width) * ratio, text).then(function (canvas) {
+							return draw(doc, number, (width / base.width) * ratio).then(function (canvas) {
 								canvas.style.width = '100%';
 								canvas.style.height = 'auto';
 								canvas.className = 'aimp-pdfv-canvas';
@@ -251,7 +222,7 @@
 			});
 	}
 
-	// Printing: every page drawn again at print quality with the watermark, as pictures at the page's real size.
+	// Printing: every page drawn again at print quality, as pictures at the page's real size.
 	function print(viewer) {
 		var doc = viewer.doc;
 		if (!doc || viewer.printing) {
@@ -282,7 +253,7 @@
 						var base = page.getViewport({ scale: 1 });
 						// About 150 dpi, at most ~16 million pixels a page (the limit of a canvas in Safari).
 						var scale = Math.min(150 / 72, Math.sqrt(16000000 / (base.width * base.height)));
-						return draw(doc, number, scale, viewer.text).then(function (canvas) {
+						return draw(doc, number, scale).then(function (canvas) {
 							return new Promise(function (resolve) {
 								canvas.toBlob(function (blob) {
 									var inches = canvas.getAttribute('data-inches').split(',');

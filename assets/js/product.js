@@ -191,6 +191,34 @@
 		});
 		set(field.value);
 
+		// A pattern also sold as a PDF: the price follows the chosen format; a PDF is always one.
+		var formats = root.querySelectorAll('input[name="aimp_format"][data-price]');
+		if (formats.length) {
+			var paperPrice = unitPrice;
+			var paperMax = max;
+			var stepperButtons = bar.querySelectorAll('.aimp-stepper-btn');
+			var useFormat = function (input) {
+				var digital = input.value === 'digital';
+				unitPrice = parseFloat(input.getAttribute('data-price')) || paperPrice;
+				max = digital ? 1 : paperMax;
+				field.readOnly = digital;
+				stepperButtons.forEach(function (btn) {
+					btn.disabled = digital;
+				});
+				set(digital ? 1 : field.value);
+			};
+			formats.forEach(function (input) {
+				input.addEventListener('change', function () {
+					if (input.checked) {
+						useFormat(input);
+					}
+				});
+				if (input.checked) {
+					useFormat(input);
+				}
+			});
+		}
+
 		if (giftcard) {
 			root.addEventListener('change', function (e) {
 				if (e.target && e.target.name === 'aimp_gc[delivery]') {

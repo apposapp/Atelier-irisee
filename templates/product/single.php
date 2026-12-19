@@ -249,8 +249,8 @@ $aimp_specs_html   = $aimp_fabric ? $aimp_tiles( $aimp_fabric['specs'] ) : ( $ai
 					?>
 					<fieldset class="aimp-format-choice">
 						<legend><?php esc_html_e( 'Format', 'atelier-irisee-master-plugin' ); ?></legend>
-						<label><input type="radio" name="aimp_format" value="paper" form="<?php echo esc_attr( $aimp_form_id ); ?>" checked> <?php esc_html_e( 'Paper pattern', 'atelier-irisee-master-plugin' ); ?> <strong><?php echo wp_kses_post( wc_price( $aimp_buy['unit_price'] ) ); ?></strong></label>
-						<label><input type="radio" name="aimp_format" value="digital" form="<?php echo esc_attr( $aimp_form_id ); ?>"> <?php esc_html_e( 'PDF pattern', 'atelier-irisee-master-plugin' ); ?> <strong><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $the_product, array( 'price' => $aimp_pdf_price ) ) ) ); ?></strong></label>
+						<label><input type="radio" name="aimp_format" value="paper" form="<?php echo esc_attr( $aimp_form_id ); ?>" data-price="<?php echo esc_attr( wc_format_decimal( $aimp_buy['unit_price'], wc_get_price_decimals() ) ); ?>" checked> <?php esc_html_e( 'Paper pattern', 'atelier-irisee-master-plugin' ); ?> <strong><?php echo wp_kses_post( wc_price( $aimp_buy['unit_price'] ) ); ?></strong></label>
+						<label><input type="radio" name="aimp_format" value="digital" form="<?php echo esc_attr( $aimp_form_id ); ?>" data-price="<?php echo esc_attr( wc_format_decimal( wc_get_price_to_display( $the_product, array( 'price' => $aimp_pdf_price ) ), wc_get_price_decimals() ) ); ?>"> <?php esc_html_e( 'PDF pattern', 'atelier-irisee-master-plugin' ); ?> <strong><?php echo wp_kses_post( wc_price( wc_get_price_to_display( $the_product, array( 'price' => $aimp_pdf_price ) ) ) ); ?></strong></label>
 						<small><?php esc_html_e( 'View and print it in your account; not downloadable.', 'atelier-irisee-master-plugin' ); ?></small>
 					</fieldset>
 				<?php endif; ?>

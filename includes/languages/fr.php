@@ -3506,4 +3506,7 @@ return array(
 	'Pattern PDF (A2)' => 'PDF du patron (A2)',
 	'Optional. The same pattern on A2 sheets, shown next to the A4 version.' => 'Facultatif. Le même patron sur des feuilles A2, affiché à côté de la version A4.',
 	'Print at 100% (actual size) on A2 paper: choose A2 in the print window (a large-format printer or a print shop\'s computer).' => 'Imprimez à 100 % (taille réelle) sur du papier A2 : choisissez A2 dans la fenêtre d\'impression (une imprimante grand format ou l\'ordinateur d\'une imprimerie).',
+	// 4.0.4: no watermark on the PDF pages.
+	'At most %d MB. Customers can view and print it in their account, never download it.' => '%d Mo maximum. Les clients peuvent le consulter et l\'imprimer dans leur compte, jamais le télécharger.',
+	'This is how customers see the PDF in My account → My digital patterns.' => 'Voici comment les clients voient le PDF dans Mon compte → Mes patrons numériques.',
 );
