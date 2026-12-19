@@ -3499,4 +3499,11 @@ return array(
 	'Optional. Shown next to the pattern PDF.' => 'Facultatif. Affiché à côté du PDF du patron.',
 	'%1$s was not saved: choose a PDF file of at most %2$d MB.' => '%1$s n\'a pas été enregistré : choisissez un fichier PDF de %2$d Mo maximum.',
 	'%s could not be stored. Please try again.' => '%s n\'a pas pu être enregistré. Veuillez réessayer.',
+	// 4.0.3: the pattern PDF in A4 and in A2.
+	'Pattern A4' => 'Patron A4',
+	'Pattern A2' => 'Patron A2',
+	'Pattern PDF (A4)' => 'PDF du patron (A4)',
+	'Pattern PDF (A2)' => 'PDF du patron (A2)',
+	'Optional. The same pattern on A2 sheets, shown next to the A4 version.' => 'Facultatif. Le même patron sur des feuilles A2, affiché à côté de la version A4.',
+	'Print at 100% (actual size) on A2 paper: choose A2 in the print window (a large-format printer or a print shop\'s computer).' => 'Imprimez à 100 % (taille réelle) sur du papier A2 : choisissez A2 dans la fenêtre d\'impression (une imprimante grand format ou l\'ordinateur d\'une imprimerie).',
 );

@@ -3499,4 +3499,11 @@ return array(
 	'Optional. Shown next to the pattern PDF.' => 'Optioneel. Wordt naast de PDF van het patroon getoond.',
 	'%1$s was not saved: choose a PDF file of at most %2$d MB.' => '%1$s is niet bewaard: kies een PDF-bestand van maximaal %2$d MB.',
 	'%s could not be stored. Please try again.' => '%s kon niet bewaard worden. Probeer het opnieuw.',
+	// 4.0.3: the pattern PDF in A4 and in A2.
+	'Pattern A4' => 'Patroon A4',
+	'Pattern A2' => 'Patroon A2',
+	'Pattern PDF (A4)' => 'PDF van het patroon (A4)',
+	'Pattern PDF (A2)' => 'PDF van het patroon (A2)',
+	'Optional. The same pattern on A2 sheets, shown next to the A4 version.' => 'Optioneel. Hetzelfde patroon op A2-bladen, getoond naast de A4-versie.',
+	'Print at 100% (actual size) on A2 paper: choose A2 in the print window (a large-format printer or a print shop\'s computer).' => 'Print op 100% (ware grootte) op A2-papier: kies A2 in het printvenster (een grootformaatprinter of de computer van een printshop).',
 );

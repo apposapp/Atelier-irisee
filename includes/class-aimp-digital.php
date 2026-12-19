@@ -26,12 +26,13 @@ class AIMP_Digital {
 	const META_INSTRUCTIONS = '_aimp_pdf_instructions';
 
 	/**
-	 * The documents of a PDF pattern, in the order they are shown: meta key, upload field, remove box. The pattern
-	 * keeps the 4.0.0 names (a PDF stored then is the pattern PDF).
+	 * The documents of a PDF pattern, in the order they are shown: meta key, upload field, remove box, paper size.
+	 * The A4 pattern keeps the 4.0.0 names (a PDF stored then is the A4 pattern).
 	 */
 	const DOCS = array(
-		'instructions' => array( '_aimp_pdf_instructions', 'aimp_pdf_instructions_upload', 'aimp_pdf_instructions_remove' ),
-		'pattern'      => array( '_aimp_pdf_file', 'aimp_pdf_upload', 'aimp_pdf_remove' ),
+		'instructions' => array( '_aimp_pdf_instructions', 'aimp_pdf_instructions_upload', 'aimp_pdf_instructions_remove', '' ),
+		'pattern'      => array( '_aimp_pdf_file', 'aimp_pdf_upload', 'aimp_pdf_remove', 'A4' ),
+		'pattern_a2'   => array( '_aimp_pdf_pattern_a2', 'aimp_pdf_pattern_a2_upload', 'aimp_pdf_pattern_a2_remove', 'A2' ),
 	);
 
 	/** Cart item data: 'digital' for a PDF pattern. */
@@ -118,7 +119,8 @@ class AIMP_Digital {
 			return null;
 		}
 		$price = (float) $product->get_meta( self::META_PRICE );
-		if ( $price <= 0 || '' === self::file_path( $product ) ) {
+		// Sold as a PDF with a PDF price and at least one pattern (A4 or A2).
+		if ( $price <= 0 || ( '' === self::file_path( $product, 'pattern' ) && '' === self::file_path( $product, 'pattern_a2' ) ) ) {
 			return null;
 		}
 		return $price;
@@ -188,6 +190,8 @@ class AIMP_Digital {
 				echo '<br><label class="aimp-pdf-remove"><input type="checkbox" name="' . esc_attr( $keys[2] ) . '" value="1"> ' . esc_html__( 'Remove the PDF', 'atelier-irisee-master-plugin' ) . '</label>';
 			} elseif ( 'instructions' === $doc ) {
 				echo '<br><span class="description">' . esc_html__( 'Optional. Shown next to the pattern PDF.', 'atelier-irisee-master-plugin' ) . '</span>';
+			} elseif ( 'pattern_a2' === $doc ) {
+				echo '<br><span class="description">' . esc_html__( 'Optional. The same pattern on A2 sheets, shown next to the A4 version.', 'atelier-irisee-master-plugin' ) . '</span>';
 			}
 			echo '</p>';
 		}
@@ -206,7 +210,7 @@ class AIMP_Digital {
 	}
 
 	/**
-	 * The name of a document: "Instructions" / "Pattern PDF" (customers), "Instructions PDF" / "Pattern PDF" (admin).
+	 * The name of a document: "Instructions" / "Pattern A4" / "Pattern A2" (customers), "… PDF" (admin).
 	 *
 	 * @param string $doc   'pattern' or 'instructions'.
 	 * @param bool   $admin The upload field's label.
@@ -216,7 +220,10 @@ class AIMP_Digital {
 		if ( 'instructions' === $doc ) {
 			return $admin ? __( 'Instructions PDF', 'atelier-irisee-master-plugin' ) : __( 'Instructions', 'atelier-irisee-master-plugin' );
 		}
-		return __( 'Pattern PDF', 'atelier-irisee-master-plugin' );
+		if ( 'pattern_a2' === $doc ) {
+			return $admin ? __( 'Pattern PDF (A2)', 'atelier-irisee-master-plugin' ) : __( 'Pattern A2', 'atelier-irisee-master-plugin' );
+		}
+		return $admin ? __( 'Pattern PDF (A4)', 'atelier-irisee-master-plugin' ) : __( 'Pattern A4', 'atelier-irisee-master-plugin' );
 	}
 
 	/**
@@ -656,7 +663,7 @@ class AIMP_Digital {
 			esc_url( $url ),
 			esc_attr( $watermark ),
 			esc_attr( $title ),
-			'pattern' === $doc ? ' data-scale="1"' : ''
+			'' !== self::DOCS[ $doc ][3] ? ' data-scale="1" data-paper="' . esc_attr( self::DOCS[ $doc ][3] ) . '"' : ''
 		);
 	}
 
@@ -682,6 +689,7 @@ class AIMP_Digital {
 					'page'    => __( 'Page %1$d of %2$d', 'atelier-irisee-master-plugin' ),
 					'error'   => __( 'The pattern could not be opened. Please reload the page and try again.', 'atelier-irisee-master-plugin' ),
 					'tip'     => __( 'Print at 100% (actual size), not "fit to page".', 'atelier-irisee-master-plugin' ),
+					'tipA2'   => __( 'Print at 100% (actual size) on A2 paper: choose A2 in the print window (a large-format printer or a print shop\'s computer).', 'atelier-irisee-master-plugin' ),
 				),
 			)
 		);

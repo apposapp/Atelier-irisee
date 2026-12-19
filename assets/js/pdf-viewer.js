@@ -134,6 +134,7 @@
 		// The document's name ("Dog bandana pattern · Instructions"); the 100% tip only for a pattern (true size).
 		var title = button.getAttribute('data-title') || '';
 		var trueSize = button.getAttribute('data-scale') === '1';
+		var paper = button.getAttribute('data-paper') || '';
 		var box = document.createElement('div');
 		box.className = 'aimp-pdfv';
 		box.setAttribute('role', 'dialog');
@@ -149,7 +150,7 @@
 		var pagesBox = box.querySelector('.aimp-pdfv-pages');
 		box.querySelector('.aimp-pdfv-title').textContent = title;
 		box.querySelector('.aimp-pdfv-title').hidden = !title;
-		box.querySelector('.aimp-pdfv-tip').textContent = t.tip;
+		box.querySelector('.aimp-pdfv-tip').textContent = paper === 'A2' && t.tipA2 ? t.tipA2 : t.tip;
 		box.querySelector('.aimp-pdfv-tip').hidden = !trueSize;
 		status.textContent = t.loading;
 		printButton.textContent = t.print;
@@ -264,10 +265,15 @@
 		if (old) {
 			old.remove();
 		}
+		var oldSize = document.querySelector('style.aimp-pdfv-page-size');
+		if (oldSize) {
+			oldSize.remove();
+		}
 		var sheet = document.createElement('div');
 		sheet.className = 'aimp-pdfv-sheet';
 		sheet.setAttribute('aria-hidden', 'true');
 		var urls = [];
+		var size = null;
 		var chain = Promise.resolve();
 		for (var n = 1; n <= doc.numPages; n++) {
 			(function (number) {
@@ -280,6 +286,7 @@
 							return new Promise(function (resolve) {
 								canvas.toBlob(function (blob) {
 									var inches = canvas.getAttribute('data-inches').split(',');
+									size = size || inches;
 									var img = document.createElement('img');
 									var url = URL.createObjectURL(blob);
 									urls.push(url);
@@ -302,6 +309,14 @@
 		chain
 			.then(function () {
 				document.body.appendChild(sheet);
+				// The print window's paper: the PDF's own page size (A4, A2, …), so it is preselected where the
+				// browser supports it.
+				if (size) {
+					var pageStyle = document.createElement('style');
+					pageStyle.className = 'aimp-pdfv-page-size';
+					pageStyle.textContent = '@media print{@page{size:' + size[0] + 'in ' + size[1] + 'in;margin:0}}';
+					document.head.appendChild(pageStyle);
+				}
 				var images = Array.prototype.slice.call(sheet.querySelectorAll('img'));
 				return Promise.all(images.map(function (img) {
 					return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
@@ -317,6 +332,10 @@
 					}
 					cleaned = true;
 					sheet.remove();
+					var pageSize = document.querySelector('style.aimp-pdfv-page-size');
+					if (pageSize) {
+						pageSize.remove();
+					}
 					urls.forEach(function (url) {
 						URL.revokeObjectURL(url);
 					});

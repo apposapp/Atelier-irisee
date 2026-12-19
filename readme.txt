@@ -4,7 +4,7 @@ Tags: woocommerce, configurator, sewing, patterns, fabric
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 4.0.2
+Stable tag: 4.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Pattern configurator for WooCommerce: pattern and size, matching fabric, buttons
 5. Add `[atelier_irisee_configurator]` to a page.
 
 == Changelog ==
+
+= 4.0.3 =
+* The pattern PDF in two versions: "Pattern PDF (A4)" (the PDF stored before) and "Pattern PDF (A2)", each uploaded separately and shown as its own row (Pattern A4, Pattern A2) next to the Instructions. Printing preselects the PDF's own paper size where the browser supports it; the A2 version gets its own print tip. A PDF pattern is for sale with a PDF price and at least one pattern version.
 
 = 4.0.2 =
 * Digital patterns get two separate files: an Instructions PDF (optional) and the Pattern PDF (Price and stock card). My digital patterns, the staff section and the admin preview show View and Print per document, and the viewer shows which one is open. The "print at 100%" tip only shows for the pattern. A PDF stored before stays the pattern PDF.
